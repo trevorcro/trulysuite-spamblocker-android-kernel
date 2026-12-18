@@ -1,0 +1,21 @@
+name: truly_notifications
+description: "Push for the Truly apps: Firebase Cloud Messaging, the phone's push token sent to trulysuite.com (POST /api/device/push-token), each push handed to the app by type (onPush), and notifications shown on the phone. On truly_api_client."
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+  flutter: ">=3.22.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  truly_api_client:
+    path: ../truly_api_client
+  firebase_core: ^4.15.0
+  firebase_messaging: ^16.7.0
+  flutter_local_notifications: ^19.0.0
+  shared_preferences: ^2.5.5
+
+dev_dependencies:
+  flutter_lints: ^4.0.0

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Notification access, in this package alone (the user asked, 2026-11-01:
+     packages designed by permission). An app has it by depending on
+     truly_notification_access, directly or through a package that does
+     (truly_hub); the user turns it on in Android's settings after the app
+     says why. Labelled with the app's own name there. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- The one listener (TrulyNotificationListener.kt): it counts each
+             app's notifications (badges) and hands every notification to
+             the handlers manifests name with meta-data
+             org.unifiedhub.truly_notification_access.handler.<name>. -->
+        <service
+            android:name="org.unifiedhub.truly_notification_access.TrulyNotificationListener"
+            android:exported="true"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+    </application>
+</manifest>

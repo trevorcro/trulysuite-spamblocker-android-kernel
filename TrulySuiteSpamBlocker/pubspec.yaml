@@ -1,0 +1,122 @@
+name: truly_suite_voicemail
+description: "Spam Shield + Voicemail (Truly Suite Spam Blocker): spam calls screened before they ring, and voicemail left at trulysuite.com/voicemail or through a missed caller's link, kept and transcribed on the phone."
+publish_to: 'none'
+
+version: 0.1.0+1
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+  flutter: ">=3.22.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  # Everything the app is (the user asked, 2026-10-21): the voicemail, the
+  # Truly Suite ID and its profile, and push, the libraries All In One is to
+  # use too, and the shared look.
+  truly_voice_mail:
+    path: ../packages/truly_voice_mail
+  truly_api_client:
+    path: ../packages/truly_api_client
+  truly_account:
+    path: ../packages/truly_account
+  truly_profile:
+    path: ../packages/truly_profile
+  truly_notifications:
+    path: ../packages/truly_notifications
+  truly_transcriber:
+    path: ../packages/truly_transcriber
+  truly_device:
+    path: ../packages/truly_device
+  # The callers' names and colours.
+  truly_device_contacts:
+    path: ../packages/truly_device_contacts
+  truly_ui:
+    path: ../packages/truly_ui
+  # The Permissions card in settings: what the app uses, allowed or not,
+  # and Android's page for each (the user asked, 2026-10-27).
+  truly_permissions:
+    path: ../packages/truly_permissions
+  shared_preferences: ^2.5.5
+  # The spam list for the user's country (the user asked, 2026-10-21).
+  http: ^1.6.0
+  # Sharing the user's voicemail link.
+  share_plus: 13.3.1
+  # The bar every Truly app shows until dismissed, such as a text a
+  # Truly app sent by itself (the user asked, 2026-10-22).
+  truly_notices:
+    path: ../packages/truly_notices
+  # No texting since the split (the user asked, 2026-11-16): no truly_sms,
+  # no SMS permission, no notification access. Truly Suite SMS installed
+  # or offered, and opened to become the texting app (truly_apps).
+  truly_apps:
+    path: ../packages/truly_apps
+  # Asking Truly Suite SMS to text a missed caller (the signature
+  # permission SEND_AUTO_REPLY), else the user's texting app opened.
+  truly_sms_request:
+    path: ../packages/truly_sms_request
+  # Block and Hide, shared with Truly Suite SMS and the Phone (the user
+  # asked, 2026-11-16): this app's call screening turns blocked calls away
+  # and silences hidden ones.
+  truly_hide_block:
+    path: ../packages/truly_hide_block
+  # The iPhone's Spam Shield (2026-12-14): iOS has no live call screening,
+  # so the block list and the spam list go to iOS through the app's Call
+  # Directory extension (ios/extensions/CallDirectory). iOS only; nothing
+  # of it reaches the Android build.
+  truly_call_directory:
+    path: ../packages/truly_call_directory
+  # Only for the one contact picker (Straight to voicemail's people); its
+  # notification listener is removed in the manifest.
+  truly_hub:
+    path: ../packages/truly_hub
+
+# As Truly One: webcrypto (truly_account's truly_e2e) still asks for hooks 1 and
+# code_assets 1, other plugins for 2 of each (flutter_soloud came with
+# truly_sms's truly_camera until 2026-11-16). Drop once webcrypto allows them.
+dependency_overrides:
+  hooks: ^2.2.0
+  code_assets: ^2.0.0
+  native_toolchain_cmake: ^0.3.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+  flutter_launcher_icons: ^0.14.4
+  # The store screens' view and folders, phone or tablet (tool/).
+  truly_store_screens:
+    path: ../packages/truly_store_screens
+
+# The Truly Suite icon (the user approved it, 2026-10-22): voicemail with a shield on its own
+# colour, the Truly yin-yang ring, the Truly t at the bottom left. Drawn by
+# branding/truly-suite-icons/make_icons.js into assets/icon; then run
+# `dart run flutter_launcher_icons`.
+flutter_launcher_icons:
+  image_path: "assets/icon/app_icon.png"
+  android: true
+  adaptive_icon_background: "assets/icon/app_icon_background.png"
+  adaptive_icon_foreground: "assets/icon/app_icon_foreground.png"
+  # The art already sized to the part a launcher shows (make_icons.js):
+  # no second 16% margin round it (the circle reached only 2/3, 2026-11-01).
+  adaptive_icon_foreground_inset: 0
+  min_sdk_android: 24
+  # The web app's icons and favicon (trulysuite.com, the user asked, 2026-11-14).
+  web:
+    generate: true
+    image_path: "assets/icon/app_icon.png"
+    background_color: "#FFFFFF"
+    theme_color: "#F53CEC"
+  ios: true
+  image_path_ios: "assets/icon/app_icon_ios.png"
+  # The App Store rejects icons with transparency.
+  remove_alpha_ios: true
+  # The Windows exe too (windows/runner/resources/app_icon.ico; it kept
+  # the old icon until this was added, 2026-11-02).
+  windows:
+    generate: true
+    image_path: "assets/icon/app_icon.png"
+    icon_size: 256
+
+flutter:
+  uses-material-design: true

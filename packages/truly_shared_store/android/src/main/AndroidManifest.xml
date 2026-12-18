@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- truly_shared_store (the user asked, 2026-11-19: palettes and people's
+     colours shared by every Truly app on the phone): each app's copy of
+     the shared records, for its siblings (TrulySharedStore.kt).
+
+     GOOGLE PLAY: no restricted or dangerous permission. The only one is
+     our own signature permission, so only apps signed with the Truly
+     release key can read or change another's records. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <permission
+        android:name="com.trulysuite.permission.SHARED_STORE"
+        android:label="Settings shared by Truly Suite apps"
+        android:protectionLevel="signature" />
+    <uses-permission android:name="com.trulysuite.permission.SHARED_STORE" />
+
+    <!-- Our other apps, which Android 11 and later hide without this:
+         TrulySharedStore.SIBLINGS. -->
+    <queries>
+        <package android:name="com.trulysuite.sms" />
+        <package android:name="com.trulysuite.spamblocker" />
+        <package android:name="com.trulysuite.phone" />
+        <package android:name="com.trulysuite.hub" />
+        <package android:name="com.trulysuite.contacts" />
+        <package android:name="com.trulysuite.friends" />
+        <package android:name="com.trulysuite.camera" />
+        <package android:name="com.trulysuite.photos" />
+        <package android:name="com.trulysuite.files" />
+        <package android:name="com.trulysuite.homescreen" />
+        <package android:name="com.trulysuite.locate" />
+        <package android:name="com.trulysuite.mediaeditor" />
+        <package android:name="com.trulysuite.mediaplayer" />
+        <package android:name="com.trulysuite.narcolepsy" />
+        <package android:name="com.trulysuite.pocket" />
+        <package android:name="com.trulysuite.remotecontrol" />
+        <package android:name="com.trulysuite.screencapture" />
+        <package android:name="com.trulysuite.soundrecorder" />
+    </queries>
+
+    <application>
+        <provider
+            android:name="org.unifiedhub.truly_shared_store.TrulySharedStoreProvider"
+            android:authorities="${applicationId}.sharedstore"
+            android:exported="true"
+            android:readPermission="com.trulysuite.permission.SHARED_STORE"
+            android:writePermission="com.trulysuite.permission.SHARED_STORE" />
+    </application>
+</manifest>

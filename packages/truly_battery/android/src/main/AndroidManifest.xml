@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The battery's Android side (TrulyBatteryPlugin.kt). No permission:
+     the charge is Android's sticky battery broadcast, and Unrestricted is
+     only asked about and shown the way to, never requested
+     (REQUEST_IGNORE_BATTERY_OPTIMIZATIONS is not Play's to give us). -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" />

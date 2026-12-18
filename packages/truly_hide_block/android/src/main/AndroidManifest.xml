@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- truly_hide_block: Block and Hide (the user asked, 2026-11-16), one
+     implementation for Truly Suite SMS, Spam Shield + Voicemail and Truly
+     Suite Phone, the rules and records shared between them.
+
+     GOOGLE PLAY: no restricted or dangerous permission here. Each app
+     enforces with what it already holds: calls by the call-screening role
+     (Spam Shield) or the default phone app's in-call service (the Phone),
+     texts by the default SMS app (Truly Suite SMS). The only permission is
+     our own signature one, so only apps signed with the Truly release key
+     can read or change another's rules and records. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <permission
+        android:name="com.trulysuite.permission.HIDE_BLOCK"
+        android:label="Blocked and hidden people in Truly Suite apps"
+        android:protectionLevel="signature" />
+    <uses-permission android:name="com.trulysuite.permission.HIDE_BLOCK" />
+
+    <!-- The sibling apps whose rules and records are merged (HideBlock.kt). -->
+    <queries>
+        <package android:name="com.trulysuite.sms" />
+        <package android:name="com.trulysuite.spamblocker" />
+        <package android:name="com.trulysuite.phone" />
+    </queries>
+
+    <application>
+        <!-- This app's rules, its blocked/hidden records and what it can
+             enforce, for its siblings (HideBlockProvider.kt). -->
+        <provider
+            android:name="org.unifiedhub.truly_hide_block.HideBlockProvider"
+            android:authorities="${applicationId}.hideblock"
+            android:exported="true"
+            android:readPermission="com.trulysuite.permission.HIDE_BLOCK"
+            android:writePermission="com.trulysuite.permission.HIDE_BLOCK" />
+        <!-- truly_telephony's SMS receiver and truly_dialer's in-call service
+             ask this gate about each incoming text and call. -->
+        <meta-data
+            android:name="org.unifiedhub.truly_telephony.gate.hide_block"
+            android:value="org.unifiedhub.truly_hide_block.HideBlockGate" />
+    </application>
+</manifest>

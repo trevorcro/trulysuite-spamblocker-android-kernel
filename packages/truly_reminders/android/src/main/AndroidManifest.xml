@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Reminders' Android side (TrulyRemindersPlugin.kt; the user asked,
+     2026-10-21), merged into the app that uses it: what All In One's
+     manifest has for Reminders.kt, copied. No permission Google Play keeps
+     for some apps only (the user asked, 2026-10-26): the alarm clock's
+     USE_EXACT_ALARM, SCHEDULE_EXACT_ALARM, USE_FULL_SCREEN_INTENT and its
+     mediaPlayback foreground service are truly_alarms', so the Hub, SMS and
+     Spam Blocker apps (reminders through truly_hub) get none of them. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Reminders as notifications, set again after a reboot (inexact,
+         allow-while-idle: a few minutes late at worst), vibrating (a normal
+         permission; below Android 8 a notification's vibration needs it). -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+
+    <application>
+        <!-- Reminders' notifications (Reminders.kt): posted when due, and
+             their Done and Snooze buttons. -->
+        <receiver android:name=".ReminderReceiver" android:exported="false" />
+        <!-- Setting them again after a reboot, an update or a change of
+             clock or zone (was AlarmBootReceiver's, before the split). -->
+        <receiver
+            android:name=".ReminderBootReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>

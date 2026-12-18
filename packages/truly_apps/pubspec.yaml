@@ -1,0 +1,28 @@
+name: truly_apps
+description: "Our other apps from a Truly app: whether one is installed, opening it, or its store page to get it. No permissions; only <queries> for our own app ids."
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+  flutter: ">=3.22.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  truly_ui:
+    path: ../truly_ui
+  # The store page (App Store, or Play when the app has no store app).
+  url_launcher: ^6.3.2
+
+dev_dependencies:
+  flutter_lints: ^4.0.0
+
+flutter:
+  # Installed, opened (android/, TrulyAppsPlugin.kt). iOS has no way to
+  # open another app without its URL scheme: there it is the App Store.
+  plugin:
+    platforms:
+      android:
+        package: com.trulysuite.truly_apps
+        pluginClass: TrulyAppsPlugin

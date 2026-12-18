@@ -1,0 +1,33 @@
+name: truly_device_contacts
+description: "The Truly look's contacts: the phone's address book as a list with search, Frequently Contacted above the rest, and a contact's own page. Shared by the Phone, the Hub and All In One."
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+  flutter: ">=3.22.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  truly_ui:
+    path: ../truly_ui
+  truly_device:
+    path: ../truly_device
+  # The dialer, the SMS app and email, when the app gives no Call or Text
+  # of its own.
+  url_launcher: ^6.3.2
+  # Each top contact's colour, kept (ContactColours).
+  shared_preferences: ^2.5.5
+  # Palettes, the one in use and people's chosen colours, one set for
+  # every Truly app on the phone (the user asked, 2026-11-19). Only our
+  # signature permission, no dangerous one.
+  truly_shared_store:
+    path: ../truly_shared_store
+  # A text asked for goes through our default SMS app, or the phone's
+  # texting app written in (the user asked, 2026-10-22; no SMS permission).
+  truly_sms_request:
+    path: ../truly_sms_request
+
+dev_dependencies:
+  flutter_lints: ^4.0.0

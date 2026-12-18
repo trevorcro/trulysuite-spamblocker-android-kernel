@@ -1,0 +1,26 @@
+name: truly_notification_access
+description: Notification access in one package (the user asked, 2026-11-01) - the one notification listener, each app's notification counts (badges), and handlers for the Hub's chats and Spam Blocker's missed calls.
+publish_to: none
+version: 1.0.0
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+  flutter: ">=3.22.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  # Badges, Looking and SeenNotifications (Kotlin): the one badge rule and
+  # the one way seen notifications go (2026-11-22).
+  truly_unseen_notifications:
+    path: ../truly_unseen_notifications
+
+dev_dependencies:
+  flutter_lints: ^4.0.0
+
+flutter:
+  plugin:
+    platforms:
+      android:
+        package: org.unifiedhub.truly_notification_access
+        pluginClass: TrulyNotificationAccessPlugin

@@ -1,0 +1,37 @@
+name: truly_telephony
+description: "Calls and texts through the phone for the Truly apps: the default phone and SMS app roles, numbers, contacts' names, call screening, and the Dart API for calls, the call log, SMS and MMS. The Play-restricted parts are opted into by package: truly_dialer (calls, call log) and truly_sms (texts)."
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+  flutter: ">=3.22.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  truly_device:
+    path: ../truly_device
+  # A text this app may not send itself goes through our default SMS app,
+  # or the phone's texting app written in (no SMS permission there).
+  truly_sms_request:
+    path: ../truly_sms_request
+  shared_preferences: ^2.5.5
+  url_launcher: ^6.3.2
+  # Badges, Looking and SeenNotifications (Kotlin): the one badge rule and
+  # the one way seen notifications go (2026-11-22).
+  truly_unseen_notifications:
+    path: ../truly_unseen_notifications
+
+dev_dependencies:
+  flutter_lints: ^4.0.0
+
+flutter:
+  # The phone and SMS roles, texts' and picture messages' code (android/,
+  # TrulyTelephonyPlugin.kt). Calls and the call log are truly_dialer's
+  # (2026-10-26). iOS has none of it.
+  plugin:
+    platforms:
+      android:
+        package: org.unifiedhub.truly_telephony
+        pluginClass: TrulyTelephonyPlugin

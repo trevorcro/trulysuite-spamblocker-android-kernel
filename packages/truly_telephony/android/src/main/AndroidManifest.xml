@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The phone's roles, numbers and contacts, call screening and texts'
+     code (TrulyTelephonyPlugin.kt; the user asked, 2026-10-21), merged
+     into the app that uses it: what All In One's manifest has for its
+     phone channel, copied, less the phone app's parts (truly_dialer).
+
+     GOOGLE PLAY (the user asked, 2026-10-22: "GROUP PACKAGES BASED ON WHAT
+     GOOGLE PLAY STORE ALLOWS"; 2026-10-26: each Play-restricted permission
+     group in exactly one package): this package brings no Play-restricted
+     permission at all. Being the phone app (CALL_PHONE, READ_CALL_LOG,
+     USE_FULL_SCREEN_INTENT, the in-call service and the DIAL door) is
+     truly_dialer's manifest's alone, and the SMS permissions and the SMS
+     role's parts are truly_sms's alone: an app gets either only by
+     depending on that package. The SMS code (SmsStore.kt, MmsStore.kt and
+     the rest) is still compiled here, shared with call blocking
+     (ContactBans, QuietRules), but nothing here declares it: without
+     truly_sms, an app has none of it in its manifest and asks for no SMS
+     permission. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Placing calls, the call log, ringing over the lock screen and the
+         call's sound (CALL_PHONE, READ_CALL_LOG, USE_FULL_SCREEN_INTENT,
+         MODIFY_AUDIO_SETTINGS, BLUETOOTH_CONNECT, VIBRATE) are
+         truly_dialer's since 2026-10-26. Notices (a call turned away by
+         ContactBans told why, texts' notices) are this package's. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- The phone's own number (READ_PHONE_NUMBERS, READ_PHONE_STATE) is
+         truly_sms's since 2026-10-27: only its picture messages use it
+         (MmsStore.ownNumbers, which reads nothing without it), and the Hub
+         and the other apps on this package must not ask for it (the user
+         asked). -->
+    <!-- Names on calls and texts, from the phone's contacts. -->
+    <uses-permission android:name="android.permission.READ_CONTACTS" />
+    <!-- Our apps telling each other of calls on the phone itself, no
+         server (the user asked, 2026-10-24): the Phone tells Truly Suite
+         Spam Blocker of a missed call (CallEvents.kt, from truly_dialer's
+         PhoneCalls.kt), for its voicemail link. A signature permission:
+         only apps signed with our key can send it or hear it. -->
+    <permission
+        android:name="com.trulysuite.permission.CALL_EVENTS"
+        android:label="Tell Truly Suite apps about calls"
+        android:protectionLevel="signature" />
+    <uses-permission android:name="com.trulysuite.permission.CALL_EVENTS" />
+    <queries>
+        <package android:name="com.trulysuite.spamblocker" />
+    </queries>
+
+    <application>
+        <!-- The phone role's door (DIAL, tel:), the in-call service and
+             the call notification's buttons are truly_dialer's (its
+             manifest, 2026-10-26): Android offers an app as the phone app
+             only with truly_dialer. The SMS role's door (SENDTO sms:) is
+             truly_sms's SmsLinkActivity. -->
+
+        <!-- Files handed to another app through Android (no permission,
+             nothing Play restricts): picture messages to and from Android's
+             MMS service (MmsStore.kt), and pictures shared to a Hub chat's
+             app (truly_hub HubStore.share). -->
+        <provider
+            android:name="org.unifiedhub.truly_telephony.MmsFileProvider"
+            android:authorities="${applicationId}.mmsfiles"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/mms_files" />
+        </provider>
+    </application>
+</manifest>

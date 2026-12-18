@@ -1,0 +1,28 @@
+name: truly_call_directory
+description: "Call blocking and spam labels on an iPhone, through Apple's Call Directory extension: the app hands its numbers to the extension (in the App Group), asks iOS to load them, and shows whether the user has turned it on in Settings. iOS only; Android screens calls live instead."
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+  flutter: ">=3.22.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  # The status card's look (TrulyFoldCard, TrulySpace).
+  truly_ui:
+    path: ../truly_ui
+
+dev_dependencies:
+  flutter_lints: ^4.0.0
+
+flutter:
+  # The iPhone side (2026-12-14): TrulyCallDirectoryPlugin.swift, the
+  # trulysuite/call_directory channel. Swift Package Manager
+  # (ios/truly_call_directory/Package.swift) and CocoaPods
+  # (ios/truly_call_directory.podspec), the same source. No Android side.
+  plugin:
+    platforms:
+      ios:
+        pluginClass: TrulyCallDirectoryPlugin

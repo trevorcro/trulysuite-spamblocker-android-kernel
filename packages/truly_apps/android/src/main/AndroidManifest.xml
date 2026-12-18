@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Our other apps (TrulyAppsPlugin.kt; the user asked, 2026-10-22: Friends'
+     Camera opens Truly Suite Camera when installed, else offers to get it),
+     merged into the app that uses it. No permissions: Android lets an app
+     see the packages it names here. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <queries>
+        <package android:name="com.trulysuite.camera" />
+        <package android:name="com.trulysuite.mediaplayer" />
+        <package android:name="com.trulysuite.hub" />
+        <package android:name="com.trulysuite.phone" />
+        <package android:name="com.trulysuite.sms" />
+        <package android:name="com.trulysuite.spamblocker" />
+        <package android:name="com.trulysuite.homescreen" />
+        <package android:name="com.trulysuite.contacts" />
+        <package android:name="com.trulysuite.friends" />
+        <!-- Truly Suite Remote Control (2026-10-26). -->
+        <package android:name="com.trulysuite.remotecontrol" />
+        <package android:name="org.unifiedhub.android" />
+        <!-- The Play Store, to open an app's page in it. -->
+        <package android:name="com.android.vending" />
+    </queries>
+</manifest>

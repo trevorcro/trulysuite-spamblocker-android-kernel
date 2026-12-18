@@ -1,0 +1,37 @@
+name: truly_reminders
+description: "Truly Reminders: reminders any Truly app can add, posted as notifications (no exact alarm, no full-screen intent: any app may use it). The alarm clock is truly_alarms (2026-10-26)."
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+  flutter: ">=3.22.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  truly_ui:
+    path: ../truly_ui
+  # A computer's alarms and reminders ring through it (desktop_alarms,
+  # shared with truly_alarms).
+  audioplayers: ^6.8.1
+  shared_preferences: ^2.5.5
+  url_launcher: ^6.3.2
+  # A text asked for goes through our default SMS app, or the phone's
+  # texting app written in (the user asked, 2026-10-22; no SMS permission).
+  truly_sms_request:
+    path: ../truly_sms_request
+
+dev_dependencies:
+  flutter_lints: ^4.0.0
+
+flutter:
+  # The Android side: reminders' notifications, set again after a reboot
+  # (android/, TrulyRemindersPlugin.kt). No Play-restricted permission: the
+  # alarms at the minute, their ringing and screen over the lock screen are
+  # truly_alarms' (the user asked, 2026-10-26). iOS has none of these yet.
+  plugin:
+    platforms:
+      android:
+        package: org.unifiedhub.truly_reminders
+        pluginClass: TrulyRemindersPlugin

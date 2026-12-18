@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The folders files pass through on their way to other apps: MMS
+     messages to and from Android's MMS service (MmsStore.kt), and
+     pictures and files shared to a Hub chat's app (HubStore.share). -->
+<paths>
+    <cache-path name="mms" path="mms/" />
+    <cache-path name="share" path="share/" />
+    <cache-path name="clip" path="clip/" />
+</paths>

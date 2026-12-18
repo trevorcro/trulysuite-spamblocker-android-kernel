@@ -1,0 +1,24 @@
+name: truly_friends
+description: "The account's Truly friends (the user asked, 2026-11-11: \"we should move this to its own package\"): TrulyFriends, the list kept on the device and synced with trulysuite.com, and TrulyFriend, one friend. Moved out of truly_chat_simple, which re-exports it, so an app needing the friends list (Truly Locate's Friends) does not need chat for it. No screens."
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+  flutter: ">=3.22.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  path_provider: ^2.1.6
+  truly_account:
+    path: ../truly_account
+  # Friends' shared battery, read with the friends list (2026-11-08).
+  truly_battery:
+    path: ../truly_battery
+  # TrulyEmoji: a friend's name in colour emoji.
+  truly_ui:
+    path: ../truly_ui
+
+dev_dependencies:
+  flutter_lints: ^4.0.0

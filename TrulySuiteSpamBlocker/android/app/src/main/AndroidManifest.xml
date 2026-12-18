@@ -1,0 +1,142 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <!-- Voicemail and push: trulysuite.com. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Auto-reply's notices ("Missed call from Jen: send voicemail link?"). -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Callers named, and "not in Contacts" spam rules. -->
+    <uses-permission android:name="android.permission.READ_CONTACTS" />
+    <!-- Missed calls (MissedCalls.kt, the user asked, 2026-11-16): a call
+         this app screened and let ring that never went off-hook. Only the
+         call state is read (the PHONE_STATE broadcast); never the call log,
+         never another app's notifications. -->
+    <uses-permission android:name="android.permission.READ_PHONE_STATE" />
+    <!-- NO TEXTING (the user asked, 2026-11-16: SMS + Spam Shield split in
+         two for Google Play): no truly_sms, so no SMS permission and no SMS
+         role. A missed caller's voicemail link is texted by Truly Suite SMS
+         when it is the default SMS app, asked through truly_sms_request's
+         com.trulysuite.permission.SEND_AUTO_REPLY (a signature permission:
+         only apps signed with our release key; Truly Suite SMS must share
+         this app's key); otherwise the user taps Send in their own texting
+         app (ACTION_SENDTO, no permission). -->
+    <!-- No phone app: no truly_dialer, so no call log and no phone role. -->
+    <!-- The other Truly signature permissions are not shared (the user
+         asked, 2026-10-29, for Google Play, as the Phone): an app declaring
+         one signed with another key could not be installed beside it. -->
+    <permission android:name="com.trulysuite.permission.TRULY_NOTICES" tools:node="remove" />
+    <uses-permission android:name="com.trulysuite.permission.TRULY_NOTICES" tools:node="remove" />
+    <permission android:name="org.unifiedhub.permission.SHARED_SIGN_IN" tools:node="remove" />
+    <uses-permission android:name="org.unifiedhub.permission.SHARED_SIGN_IN" tools:node="remove" />
+    <permission android:name="com.trulysuite.permission.CALL_EVENTS" tools:node="remove" />
+    <uses-permission android:name="com.trulysuite.permission.CALL_EVENTS" tools:node="remove" />
+    <application
+        android:label="Spam Shield + Voicemail"
+        android:name="${applicationName}"
+        android:icon="@mipmap/ic_launcher">
+        <activity android:screenOrientation="portrait"
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:taskAffinity=""
+            android:theme="@style/LaunchTheme"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
+            android:hardwareAccelerated="true"
+            android:windowSoftInputMode="adjustResize">
+            <!-- Specifies an Android theme to apply to this Activity as soon as
+                 the Android process has started. This theme is visible to the user
+                 while the Flutter UI initializes. After that, this theme continues
+                 to determine the Window background behind the Flutter UI. -->
+            <meta-data
+              android:name="io.flutter.embedding.android.NormalTheme"
+              android:resource="@style/NormalTheme"
+              />
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity>
+        <!-- Missed calls from the phone's call state (MissedCalls.kt,
+             2026-11-16, in place of notification access): Android sends
+             PHONE_STATE to manifest receivers of apps holding
+             READ_PHONE_STATE, the app closed too. -->
+        <receiver
+            android:name=".CallStateReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.PHONE_STATE" />
+            </intent-filter>
+        </receiver>
+        <!-- Missed calls (MissedCallReceiver.kt; the user asked, 2026-10-24).
+             Truly Suite Phone told it once, through the shared CALL_EVENTS
+             permission; with no permissions shared (2026-10-29) it answers
+             this app only: exported, any app could have it text a number. -->
+        <receiver
+            android:name=".MissedCallReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.trulysuite.action.MISSED_CALL" />
+                <!-- "Truly Voicemail" tapped on a ringing call. -->
+                <action android:name="com.trulysuite.action.SEND_VOICEMAIL_LINK" />
+            </intent-filter>
+        </receiver>
+        <!-- "Go straight to voicemail" (StraightToVoicemail.kt): the
+             call-screening role, given by the user (Android 10+). -->
+        <service
+            android:name=".StraightToVoicemail"
+            android:exported="true"
+            android:permission="android.permission.BIND_SCREENING_SERVICE">
+            <intent-filter>
+                <action android:name="android.telecom.CallScreeningService" />
+            </intent-filter>
+        </service>
+        <!-- NO NOTIFICATION ACCESS (the user asked, 2026-11-16): truly_hub is
+             here only for its contact picker (Straight to voicemail's
+             chosen people), and brings truly_notification_access's
+             listener with it; both it and the Hub's handler are taken out,
+             so Android never lists this app for notification access. (To
+             tidy: the contact picker in a package without the listener.) -->
+        <service
+            android:name="org.unifiedhub.truly_notification_access.TrulyNotificationListener"
+            tools:node="remove" />
+        <meta-data
+            android:name="org.unifiedhub.truly_notification_access.handler.hub"
+            tools:node="remove" />
+        <!-- Don't delete the meta-data below.
+             This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
+        <meta-data
+            android:name="flutterEmbedding"
+            android:value="2" />
+        <!-- The shared providers answer no other app (2026-10-29): the
+             permissions that guarded them are removed above, so exported
+             any app could declare one itself and read them. This app still
+             uses them itself. -->
+        <provider android:name="org.unifiedhub.truly_device.SharedFrequencyProvider" android:exported="false" tools:replace="android:exported" />
+        <provider android:name="org.unifiedhub.truly_account.SharedSignInProvider" android:exported="false" tools:replace="android:exported" />
+        <provider android:name="org.unifiedhub.truly_notices.TrulyNoticesProvider" android:exported="false" tools:replace="android:exported" />
+    </application>
+    <!-- Required to query activities that can process text, see:
+         https://developer.android.com/training/package-visibility and
+         https://developer.android.com/reference/android/content/Intent#ACTION_PROCESS_TEXT.
+
+         In particular, this is used by the Flutter engine in io.flutter.plugin.text.ProcessTextPlugin. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.PROCESS_TEXT"/>
+            <data android:mimeType="text/plain"/>
+        </intent>
+        <!-- Truly Suite SMS and Phone: installed, and opened to ask for
+             their roles (truly_sms_request names our texting apps too). -->
+        <package android:name="com.trulysuite.sms" />
+        <package android:name="com.trulysuite.phone" />
+        <!-- The phone's SMS app, opened on a missed caller with the text in. -->
+        <intent>
+            <action android:name="android.intent.action.SENDTO" />
+            <data android:scheme="smsto" />
+        </intent>
+        <!-- The phone apps, so Settings' Default apps card can name the
+             one in use. -->
+        <intent>
+            <action android:name="android.intent.action.DIAL" />
+        </intent>
+    </queries>
+</manifest>

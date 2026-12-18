@@ -1,0 +1,24 @@
+name: truly_shared_store
+description: "Small records shared by every Truly app on the phone (the user asked, 2026-11-19): named spaces of keyed JSON values, newest change wins, each app keeping its own copy and handing changes to its installed siblings through a content provider guarded by our signature permission. No dangerous permission. Elsewhere (web, Windows) the same store on this app alone."
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+  flutter: ">=3.22.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  # The store where no sibling can be reached (web, Windows, tests).
+  shared_preferences: ^2.5.5
+
+dev_dependencies:
+  flutter_lints: ^4.0.0
+
+flutter:
+  plugin:
+    platforms:
+      android:
+        package: org.unifiedhub.truly_shared_store
+        pluginClass: TrulySharedStorePlugin

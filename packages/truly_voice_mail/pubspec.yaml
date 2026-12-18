@@ -1,0 +1,45 @@
+name: truly_voice_mail
+description: "Truly voicemail with no account: a caller you missed is texted a link (trulysuite.com/voicemail) to leave a minute's message in their browser; the phone collects it through its own link, keeps it and writes it down with the transcriber."
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+  flutter: ">=3.22.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  truly_ui:
+    path: ../truly_ui
+  truly_device:
+    path: ../truly_device
+  # The callers' names and colours, and the menu a number opens.
+  truly_device_contacts:
+    path: ../truly_device_contacts
+  # The player in each voicemail's card (InlineAudio).
+  truly_media:
+    path: ../truly_media
+  # Each voicemail written down on the phone.
+  truly_transcriber:
+    path: ../truly_transcriber
+  # Every transcription 30 seconds at a time, kept as it goes (2026-10-29).
+  truly_chunked_transcriber:
+    path: ../truly_chunked_transcriber
+  # The voicemail left for the Truly Suite ID #, asked for with the
+  # device's sign-in (IdVoiceMailInbox).
+  truly_api_client:
+    path: ../truly_api_client
+  # The server's links and the recordings.
+  http: ^1.6.0
+  path_provider: ^2.1.6
+  # The SMS app with the caller's link in, when the app texts it no way of
+  # its own.
+  url_launcher: ^6.3.2
+  # A text asked for goes through our default SMS app, or the phone's
+  # texting app written in (the user asked, 2026-10-22; no SMS permission).
+  truly_sms_request:
+    path: ../truly_sms_request
+
+dev_dependencies:
+  flutter_lints: ^4.0.0

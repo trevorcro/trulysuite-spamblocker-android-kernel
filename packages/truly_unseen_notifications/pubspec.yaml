@@ -1,0 +1,28 @@
+name: truly_unseen_notifications
+description: "An app's own notifications that badge it on the Home Screen: which they are (the one badge rule), taking them off once seen (SeenNotifications), and the 'You missed these' window an app shows when it is opened with some still up."
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+  flutter: ">=3.22.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  # The window (trulyDialog / TrulyDialogFrame) and how times are said.
+  truly_ui:
+    path: ../truly_ui
+
+dev_dependencies:
+  flutter_lints: ^4.0.0
+
+flutter:
+  # The app's own notifications, read and cancelled (android/,
+  # TrulyUnseenNotificationsPlugin.kt). No permission: an app sees only its
+  # own (NotificationManager.getActiveNotifications, Android 6+).
+  plugin:
+    platforms:
+      android:
+        package: com.trulysuite.truly_unseen_notifications
+        pluginClass: TrulyUnseenNotificationsPlugin

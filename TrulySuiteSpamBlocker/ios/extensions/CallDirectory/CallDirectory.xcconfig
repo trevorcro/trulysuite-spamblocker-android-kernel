@@ -1,0 +1,7 @@
+// Spam Shield's Call Directory extension (2026-12-14): only Flutter's
+// Generated.xcconfig, for FLUTTER_BUILD_NAME and FLUTTER_BUILD_NUMBER (the
+// extension's version must be the app's). Not Flutter's Release.xcconfig,
+// which brings in CocoaPods' settings for the Runner target and would link
+// the app's pods into the extension. Optional (#include?) so a build before
+// `flutter build ios --config-only` still opens.
+#include? "../../Flutter/Generated.xcconfig"

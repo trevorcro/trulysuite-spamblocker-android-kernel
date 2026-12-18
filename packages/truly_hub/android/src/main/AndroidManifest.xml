@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Hub's Android side (TrulyHubPlugin.kt; the user asked,
+     2026-10-21), merged into the app that uses it: what All In One's
+     manifest has for these channels, copied. Texts and calls (and their
+     Play-restricted permissions) are truly_telephony's. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Contacts, read only: a chat's sender matched to a contact, and the
+         Frequently Contacted counts read from them (FrequencyChannel.kt).
+         No WRITE_CONTACTS (the user asked, 2026-11-01: packages designed by
+         permission): writing the counts into contacts is
+         truly_contacts_write's. -->
+    <uses-permission android:name="android.permission.READ_CONTACTS" />
+
+    <!-- The chat apps whose notifications the Hub files, so it can tell
+         which are installed and open them (HubChannel "installed",
+         HubStore "open"). -->
+    <queries>
+        <package android:name="com.whatsapp" />
+        <package android:name="com.whatsapp.w4b" />
+        <package android:name="org.thoughtcrime.securesms" />
+        <package android:name="com.snapchat.android" />
+        <package android:name="com.facebook.orca" />
+        <package android:name="com.facebook.mlite" />
+        <package android:name="com.microsoft.teams" />
+        <package android:name="com.instagram.android" />
+        <package android:name="com.instagram.lite" />
+        <package android:name="com.twitter.android" />
+        <package android:name="org.telegram.messenger" />
+        <package android:name="org.telegram.messenger.web" />
+        <package android:name="org.thunderdog.challegram" />
+        <package android:name="com.discord" />
+        <!-- TikTok, its Asian build and TikTok Lite (2026-11-01). -->
+        <package android:name="com.zhiliaoapp.musically" />
+        <package android:name="com.ss.android.ugc.trill" />
+        <package android:name="com.zhiliaoapp.musically.go" />
+        <!-- Our texting apps, opened on the conversation (HubStore
+             openTexts; the user asked, 2026-10-27). -->
+        <package android:name="com.trulysuite.sms" />
+        <package android:name="com.trulysuite.spamblocker" />
+        <!-- The phone's texting app, whichever it is. -->
+        <intent>
+            <action android:name="android.intent.action.SENDTO" />
+            <data android:scheme="smsto" />
+        </intent>
+    </queries>
+
+    <application>
+        <!-- The Hub (HubStore.kt): other apps' chats (WhatsApp, Signal,
+             Messenger...) read from the notifications they post, and
+             replied to through those notifications' Reply actions. Works
+             only once the user turns on Notification access for the app
+             in Settings; nothing is kept but the chats', on the phone.
+             The listener is truly_notification_access's (2026-11-01:
+             notification access in one package); this names the Hub's
+             handler for it (HubNotifications in HubStore.kt). -->
+        <meta-data
+            android:name="org.unifiedhub.truly_notification_access.handler.hub"
+            android:value="org.unifiedhub.truly_hub.HubNotifications" />
+    </application>
+</manifest>

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The phone's own contacts (TrulyDevicePlugin.kt; the user asked,
+     2026-10-21), merged into the app that uses it: reading contacts only,
+     nothing Google Play restricts. No WRITE_CONTACTS (the user asked,
+     2026-11-01: "Change the truly_contacts package to be read only — and
+     anything that needs write permission should be done in a different
+     package"): saving, copying and deleting contacts are
+     truly_contacts_write's, the one package declaring it. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Reading the address book. -->
+    <uses-permission android:name="android.permission.READ_CONTACTS" />
+
+    <!-- Frequently Contacted, shared by our apps (SharedFrequency.kt): only
+         our own apps, signed with the same key, may read it. Declared here
+         too, so it exists when this is the only one of our apps installed. -->
+    <permission
+        android:name="org.unifiedhub.permission.SHARED_SIGN_IN"
+        android:protectionLevel="signature" />
+    <uses-permission android:name="org.unifiedhub.permission.SHARED_SIGN_IN" />
+
+    <!-- The apps asked for their counts (SharedFrequency.publishers):
+         Android 11 and later hide them otherwise. -->
+    <queries>
+        <package android:name="org.unifiedhub.android" />
+        <package android:name="org.unifiedhub.android.phone" />
+        <package android:name="org.unifiedhub.android.sms" />
+        <package android:name="org.unifiedhub.android.contacts" />
+        <package android:name="com.trulysuite.hub" />
+        <package android:name="com.trulysuite.phone" />
+        <package android:name="com.trulysuite.sms" />
+        <package android:name="com.trulysuite.contacts" />
+        <package android:name="com.trulysuite.friends" />
+    </queries>
+
+    <application>
+        <!-- This app's Frequently Contacted counts for our other apps,
+             under the same signature permission. -->
+        <provider
+            android:name="org.unifiedhub.truly_device.SharedFrequencyProvider"
+            android:authorities="${applicationId}.frequency"
+            android:exported="true"
+            android:readPermission="org.unifiedhub.permission.SHARED_SIGN_IN" />
+    </application>
+</manifest>

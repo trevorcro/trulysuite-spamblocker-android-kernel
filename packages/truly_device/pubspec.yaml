@@ -1,0 +1,33 @@
+name: truly_device
+description: "The phone's own contacts and phone numbers for the Truly apps: the address book, its accounts, vCards, Frequently Contacted. No account, READ_CONTACTS only (writing contacts is truly_contacts_write's)."
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+  flutter: ">=3.22.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  file_selector: ^1.1.0
+  # Our patched copy of flutter_contacts 1.1.9+2 (2026-12-14): the pub one
+  # crashed every iPhone app on launch (window nil under UIScene).
+  flutter_contacts:
+    path: ../flutter_contacts
+  shared_preferences: ^2.5.5
+  # The address book's cache on disk (ContactsCache, 2026-11-04): the first
+  # lookup of a run no longer waits for the whole book to be read.
+  path_provider: ^2.1.6
+
+dev_dependencies:
+  flutter_lints: ^4.0.0
+
+flutter:
+  # The phone's contacts accounts and Frequently Contacted shared by our
+  # apps (android/, TrulyDevicePlugin.kt), read only. iOS has none of it yet.
+  plugin:
+    platforms:
+      android:
+        package: org.unifiedhub.truly_device
+        pluginClass: TrulyDevicePlugin

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- truly_sms_request: how any Truly app gets a text sent (the user asked,
+     2026-10-22): "WHEN WE NEED TO SEND AN SMS WE SHOULD CHECK IF ANY TRULY
+     SUITE SMS SENDING APP IS THE DEFAULT SMS APP, AND IF SO THEN WE KNOW
+     THAT APP WILL RECEIVE OUR REQUEST AND SEND THE SMS, BUT IF A NON TRULY
+     APP IS DEFAULT SMS THEN SIMPLY OPEN THAT SMS APP AND INCLUDE THE
+     MESSAGE WE WANT TO SEND IN THE MESSAGE BOX AND POPULATE THE SEND TO
+     PHONE NUMBER AND THE USER WILL HAVE TO PRESS THE SEND BUTTON."
+
+     GOOGLE PLAY: no restricted or dangerous permission here (no SEND_SMS,
+     no READ_SMS): this app never sends a text itself. Only our own
+     signature permission, to ask our SMS apps (truly_sms's receiver), and
+     the apps it may look for. Any Truly app may use it, even one with no
+     SMS and no phone (Friends). -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Asking a Truly app that is the default SMS app to send a text
+         (truly_sms's AutoReplyReceiver, truly_telephony AutoReplies.kt).
+         A signature permission: only apps signed with our key hold it.
+         Declared here alone; truly_sms uses this package. -->
+    <permission
+        android:name="com.trulysuite.permission.SEND_AUTO_REPLY"
+        android:label="Send texts through a Truly Suite app"
+        android:protectionLevel="signature" />
+    <uses-permission android:name="com.trulysuite.permission.SEND_AUTO_REPLY" />
+
+    <queries>
+        <!-- The phone's texting app, opened with the text written in. -->
+        <intent>
+            <action android:name="android.intent.action.SENDTO" />
+            <data android:scheme="smsto" />
+        </intent>
+        <!-- Our apps that can be the default SMS app (those with truly_sms):
+             Truly Suite SMS, and All In One. Spam Shield + Voicemail is no
+             texting app since the split (2026-11-16). -->
+        <package android:name="com.trulysuite.sms" />
+        <package android:name="org.unifiedhub.android" />
+        <intent>
+            <action android:name="com.trulysuite.action.SEND_AUTO_REPLY" />
+        </intent>
+    </queries>
+</manifest>

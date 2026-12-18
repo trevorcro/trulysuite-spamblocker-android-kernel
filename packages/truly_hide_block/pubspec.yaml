@@ -1,0 +1,40 @@
+name: truly_hide_block
+description: "Block and Hide people, one implementation and one screen for Truly Suite SMS, Spam Shield + Voicemail and Truly Suite Phone: blocked people's calls and texts ignored with no notice, hidden people's calls left to ring out unheard and their texts kept aside; the rules and records shared between the three apps. No permission of its own but a signature one."
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+  flutter: ">=3.22.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  truly_ui:
+    path: ../truly_ui
+  # The gate interface (IncomingGates.kt), the default SMS app's sending
+  # (AutoReplies) and its inbox (SmsStore). No permission comes with it that
+  # these three apps do not already have.
+  truly_telephony:
+    path: ../truly_telephony
+  # "Tell them I'm extremely busy" through our texting app, else the
+  # phone's texting app filled in. No SMS permission.
+  truly_sms_request:
+    path: ../truly_sms_request
+  # Finding someone by name (the user asked, 2026-11-16): the app's address
+  # book (ContactsCache.app) and its search (SearchTerms). Already in all
+  # three apps through truly_telephony: no new permission.
+  truly_device:
+    path: ../truly_device
+  # When the hidden list was last looked at ("Hidden: N" new).
+  shared_preferences: ^2.5.5
+
+dev_dependencies:
+  flutter_lints: ^4.0.0
+
+flutter:
+  plugin:
+    platforms:
+      android:
+        package: org.unifiedhub.truly_hide_block
+        pluginClass: TrulyHideBlockPlugin

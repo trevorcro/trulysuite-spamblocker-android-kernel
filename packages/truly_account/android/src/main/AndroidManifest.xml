@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Truly Suite ID (TrulyAccountPlugin.kt; the user asked, 2026-10-21),
+     merged into the app that uses it. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- One sign-in for our apps on the phone: only our own apps, signed
+         with the same key, may read it. Declared here too, so it exists
+         when this is the only one of our apps installed. -->
+    <permission
+        android:name="org.unifiedhub.permission.SHARED_SIGN_IN"
+        android:protectionLevel="signature" />
+    <uses-permission android:name="org.unifiedhub.permission.SHARED_SIGN_IN" />
+
+    <!-- The apps asked for their sign-in (TrulyAccountPlugin.packages):
+         Android 11 and later hide them otherwise. -->
+    <queries>
+        <package android:name="org.unifiedhub.android" />
+        <package android:name="org.unifiedhub.android.chat" />
+        <package android:name="org.unifiedhub.android.camera" />
+        <package android:name="org.unifiedhub.android.contacts" />
+        <package android:name="org.unifiedhub.android.email" />
+        <package android:name="org.unifiedhub.android.friends" />
+        <package android:name="org.unifiedhub.android.phone" />
+        <package android:name="org.unifiedhub.android.sms" />
+        <package android:name="org.unifiedhub.android.map" />
+        <package android:name="org.unifiedhub.android.alarm" />
+        <package android:name="org.unifiedhub.android.commandclient" />
+        <package android:name="org.unifiedhub.android.storage" />
+        <package android:name="com.trulysuite.spamblocker" />
+        <package android:name="com.trulysuite.friends" />
+        <package android:name="com.trulysuite.hub" />
+        <package android:name="com.trulysuite.phone" />
+        <package android:name="com.trulysuite.camera" />
+        <package android:name="com.trulysuite.mediaplayer" />
+        <package android:name="com.trulysuite.homescreen" />
+        <package android:name="com.trulysuite.contacts" />
+        <package android:name="org.unifiedhub.truly_suite_files" />
+        <package android:name="org.unifiedhub.truly_suite_lost_phone_finder" />
+        <package android:name="org.unifiedhub.truly_suite_friends" />
+    </queries>
+
+    <application>
+        <!-- This app's sign-in for our other apps, under the signature
+             permission. -->
+        <provider
+            android:name="org.unifiedhub.truly_account.SharedSignInProvider"
+            android:authorities="${applicationId}.signin"
+            android:exported="true"
+            android:readPermission="org.unifiedhub.permission.SHARED_SIGN_IN" />
+    </application>
+</manifest>

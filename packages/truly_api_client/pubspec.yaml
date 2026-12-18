@@ -1,0 +1,26 @@
+name: truly_api_client
+description: "The Truly apps' client API: the one way to trulysuite.com (serverws). Base URL, JSON headers, the device key, errors as ApiException, trying again when nothing answers, and whether the server is answering. No account: truly_account sits on it."
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+  flutter: ">=3.22.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  http: ^1.6.0
+  shared_preferences: ^2.5.5
+
+dev_dependencies:
+  flutter_lints: ^4.0.0
+
+flutter:
+  # The device key, ANDROID_ID (android/, TrulyApiClientPlugin.kt). iOS
+  # and computers use the install's own random id (DeviceId).
+  plugin:
+    platforms:
+      android:
+        package: org.unifiedhub.truly_api_client
+        pluginClass: TrulyApiClientPlugin

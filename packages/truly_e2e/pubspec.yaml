@@ -1,0 +1,20 @@
+name: truly_e2e
+description: "End-to-end encryption for Truly messages (the user asked, 2026-11-03; E2E-PLAN.md): each device's key pair, a message locked for many devices at once, signed device lists, locked files, and the keys' backup locked with a PIN. On the system's encryption (webcrypto), no permission; every app with chat uses it."
+publish_to: 'none'
+version: 0.2.0
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+  flutter: ">=3.22.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  # The system's encryption: BoringSSL on phones and computers, the browser's
+  # WebCrypto on the web (the user asked, 2026-11-03: hardware accelerated).
+  webcrypto: ^0.6.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0

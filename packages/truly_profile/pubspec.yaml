@@ -1,0 +1,38 @@
+name: truly_profile
+description: "Your Truly profile: picture, nickname, public handle and Truly Suite ID #, the profile page with Log out, and the profile icon for an app bar's corner (Sign Up / Login when signed out). On truly_account and truly_ui."
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+  flutter: ">=3.22.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  truly_account:
+    path: ../truly_account
+  truly_ui:
+    path: ../truly_ui
+  # Their shared battery on the picture and in the profile (2026-11-08).
+  truly_battery:
+    path: ../truly_battery
+  # A circle's history (2026-12-08): battery and location shared with a
+  # whole circle from Who can see go into it (TrulyCircles.logFor).
+  truly_friends:
+    path: ../truly_friends
+  # Each public pin's QR code (the user asked, 2026-10-27: in every app).
+  qr_flutter: ^4.1.0
+  # Sharing a public pin.
+  share_plus: 13.3.1
+  # Members' pictures, your own too, kept in the app's support folder
+  # (MemberPictures; 2026-11-04: shown at once at the next launch). The
+  # profile, pins, members' profiles and linked contacts are kept through
+  # truly_account's KeptJson, so no shared_preferences of its own.
+  path_provider: ^2.1.6
+  # Telling their own picture apart from the one they had when you chose
+  # yours for them (ChosenPictures, 2026-11-09).
+  crypto: ^3.0.6
+
+dev_dependencies:
+  flutter_lints: ^4.0.0

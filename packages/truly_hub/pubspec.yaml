@@ -1,0 +1,63 @@
+name: truly_hub
+description: "The Truly Hub: other apps' conversations (through notification access) and the phone's texts in one list, merged per person; no account."
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+  flutter: ">=3.22.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  truly_ui:
+    path: ../truly_ui
+  truly_device:
+    path: ../truly_device
+  # Each top contact's colour (ContactColours), on their names and chats; a
+  # phone number's menu (showPhoneNumberMenu) and the contacts' look.
+  truly_device_contacts:
+    path: ../truly_device_contacts
+  # Texts and calls through the phone: the Hub is the default SMS app.
+  truly_telephony:
+    path: ../truly_telephony
+  truly_reminders:
+    path: ../truly_reminders
+  # Notification access (other apps' chats): its one listener, the Hub's
+  # handler named in the manifest (2026-11-01).
+  truly_notification_access:
+    path: ../truly_notification_access
+  audioplayers: ^6.8.1
+  crypto: ^3.0.3
+  file_selector: ^1.1.0
+  font_awesome_flutter: ^11.0.0
+  image_picker: ^1.2.3
+  # An attachment opened in another app (DeviceFileOpener), through our own
+  # FileProvider: open_filex declared READ_MEDIA_* (the user asked,
+  # 2026-10-26).
+  truly_open_file:
+    path: ../truly_open_file
+  path_provider: ^2.1.6
+  receive_sharing_intent: ^1.9.0
+  share_plus: 13.3.1
+  shared_preferences: ^2.5.5
+  url_launcher: ^6.3.2
+  # A text asked for goes through our default SMS app, or the phone's
+  # texting app written in (the user asked, 2026-10-22; no SMS permission).
+  truly_sms_request:
+    path: ../truly_sms_request
+
+dev_dependencies:
+  flutter_lints: ^4.0.0
+
+flutter:
+  # Other apps' notifications in the Hub (android/, TrulyHubPlugin.kt).
+  plugin:
+    platforms:
+      android:
+        package: org.unifiedhub.truly_hub
+        pluginClass: TrulyHubPlugin
+
+  assets:
+    # The Hub's own icon, first in its row (the user asked, 2026-10-21).
+    - assets/hub_icon.png

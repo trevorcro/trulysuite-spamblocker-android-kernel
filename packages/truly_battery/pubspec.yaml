@@ -1,0 +1,34 @@
+name: truly_battery
+description: "Share your battery (the user asked, 2026-11-08): per friend, off by default, the percent and (a second choice) whether it is charging. BatteryReporter sends this device's level while anyone is shared with; MemberBatteries holds what friends share; BatteryBadge draws it on a profile circle and in a profile; BatteryShareTile is the per-friend switches. No permission (battery_plus reads the level). The server hides it from anyone you appear offline to (DESIGN DECISION #2)."
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+  flutter: ">=3.22.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  truly_api_client:
+    path: ../truly_api_client
+  truly_account:
+    path: ../truly_account
+  truly_ui:
+    path: ../truly_ui
+  battery_plus: ^6.2.2
+  # "Share battery with yourself", kept on this device (2026-11-10).
+  shared_preferences: ^2.5.5
+
+dev_dependencies:
+  flutter_lints: ^4.0.0
+
+flutter:
+  # BatterySaver's Android side (android/, TrulyBatteryPlugin.kt; moved from
+  # Truly One's MainActivity, 2026-11-09): Unrestricted, its settings, the
+  # charge. Elsewhere every answer is null.
+  plugin:
+    platforms:
+      android:
+        package: com.trulysuite.truly_battery
+        pluginClass: TrulyBatteryPlugin

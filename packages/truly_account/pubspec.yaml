@@ -1,0 +1,47 @@
+name: truly_account
+description: "The Truly Suite ID: sign up, log in and out, the sign-in kept between launches and got back by itself, one sign-in shared by our apps on the phone, and Sign Up / Login screens in the Truly look. On truly_api_client."
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+  flutter: ">=3.22.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  truly_api_client:
+    path: ../truly_api_client
+  truly_ui:
+    path: ../truly_ui
+  flutter_secure_storage: ^10.3.4
+  http: ^1.6.0
+  # This device's key pair for end-to-end encryption (2026-11-03,
+  # E2E-PLAN.md): DeviceKeys makes it and gives its public key.
+  truly_e2e:
+    path: ../truly_e2e
+  shared_preferences: ^2.5.5
+  # Continue with Google, and linking Google to an account (the user
+  # asked, 2026-12-08): the ID token the server checks (/api/device/social).
+  google_sign_in: ^7.2.0
+  # On the web Google signs in from its own button only (renderButton,
+  # web_only.dart; 2026-12-18, Truly Suite Sign Up). Imported only by the
+  # web half of social_web_*.dart.
+  google_sign_in_web: ^1.1.3
+  # Sign in with Apple on iPhone (the user asked, 2026-12-08): the ID token
+  # the server checks against Apple's keys, audience the bundle ID; on the
+  # web (2026-12-18) Apple's JS pop-up, audience the Services ID.
+  sign_in_with_apple: ^8.2.0
+
+dev_dependencies:
+  flutter_lints: ^4.0.0
+
+flutter:
+  # One sign-in for our apps on the phone (android/, TrulyAccountPlugin.kt:
+  # trustedmutuals/shared_sign_in and SharedSignInProvider). iOS shares it
+  # through a keychain group instead (SharedSignIn).
+  plugin:
+    platforms:
+      android:
+        package: org.unifiedhub.truly_account
+        pluginClass: TrulyAccountPlugin
