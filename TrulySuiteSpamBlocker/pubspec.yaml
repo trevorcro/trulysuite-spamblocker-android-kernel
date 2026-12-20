@@ -70,6 +70,11 @@ dependencies:
   # notification listener is removed in the manifest.
   truly_hub:
     path: ../packages/truly_hub
+  # Straight to voicemail for a time, with a reply (the user asked,
+  # 2026-12-18): every call and chosen people are the timed rules shared
+  # with Truly Suite Phone, read by StraightToVoicemail.kt too.
+  truly_person_rules:
+    path: ../packages/truly_person_rules
 
 # As Truly One: webcrypto (truly_account's truly_e2e) still asks for hooks 1 and
 # code_assets 1, other plugins for 2 of each (flutter_soloud came with

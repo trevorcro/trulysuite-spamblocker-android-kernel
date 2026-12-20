@@ -68,7 +68,7 @@ object AutoReply {
     const val PHONE = "com.trulysuite.phone"
 
     /** Said with the text by the app that sends it. */
-    private const val FROM_APP = "Spam Shield + Voicemail"
+    private const val FROM_APP = "Spam Shield and Voicemail"
     private const val REASON = "missed call voicemail link"
 
     private const val CHANNEL = "voicemail_auto_reply"

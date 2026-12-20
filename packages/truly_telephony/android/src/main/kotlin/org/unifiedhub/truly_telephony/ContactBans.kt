@@ -120,7 +120,9 @@ object ContactBans {
             sent.put(k, now)
             prefs(context).edit().putString("callReplied", sent.toString()).apply()
             val words = b.optString("callsText").trim().ifEmpty { CALL_TEXT }
-            SmsStore.send(context, address, fill(context, words, now, b.optLong("callsUntil")))
+            // Through our texting app when this one is not it (the Phone):
+            // SmsStore.send alone sent nothing there (2026-12-18).
+            ReplyTexts.send(context, address, fill(context, words, now, b.optLong("callsUntil")), "call ban reply")
         } catch (e: Exception) {
             // No signal or no permission: the call was turned away all the same.
         }
@@ -213,7 +215,7 @@ object ContactBans {
                     active(o.optBoolean("smsOn"), o.optLong("smsUntil"), now))
             if (still) continue
             try {
-                SmsStore.send(context, notify.getString(k), fill(context, LIFTED_TEXT, now, 0))
+                ReplyTexts.send(context, notify.getString(k), fill(context, LIFTED_TEXT, now, 0), "ban lifted")
             } catch (e: Exception) {
             }
             done.add(k)

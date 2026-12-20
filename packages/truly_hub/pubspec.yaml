@@ -46,6 +46,10 @@ dependencies:
   # texting app written in (the user asked, 2026-10-22; no SMS permission).
   truly_sms_request:
     path: ../truly_sms_request
+  # Each person's rules (kept on the phone), one library with the Phone,
+  # SMS and Spam Shield since 2026-12-18 (this package had a copy).
+  truly_person_rules:
+    path: ../truly_person_rules
 
 dev_dependencies:
   flutter_lints: ^4.0.0

@@ -7,7 +7,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>Spam Shield</string>
+	<string>Spam Shield and Voicemail</string>
 	<key>NSContactsUsageDescription</key>
 	<string>Your contacts' names show with the voicemails they leave you. Your contacts are never sent anywhere.</string>
 	<key>NSMicrophoneUsageDescription</key>

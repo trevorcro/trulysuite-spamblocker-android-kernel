@@ -67,6 +67,9 @@ android {
     dependencies {
         // Badges, Looking, SeenNotifications (truly_unseen_notifications).
         implementation(project(":truly_unseen_notifications"))
+        // TrulySmsRequest: a reply asked of our default SMS app (TimedRules.kt
+        // ReplyTexts, 2026-12-18), as truly_hide_block does.
+        implementation(project(":truly_sms_request"))
         // ContextCompat, ActivityCompat, NotificationCompat, FileProvider (MMS files).
         implementation("androidx.core:core:1.13.1")
         implementation("androidx.annotation:annotation:1.9.1")

@@ -6,6 +6,7 @@ import android.telecom.Call
 import android.telecom.CallScreeningService
 import androidx.annotation.RequiresApi
 import org.unifiedhub.truly_hide_block.HideBlock
+import org.unifiedhub.truly_telephony.TimedRules
 
 /**
  * "Go straight to voicemail" and spam filtering (the user asked,
@@ -88,11 +89,29 @@ class StraightToVoicemail : CallScreeningService() {
             AutoReply.busy(this, number!!, identity.name, now)
             return
         }
+        // Straight to voicemail for a while, for this number or everyone:
+        // the timed rules shared with Truly Suite Phone and SMS
+        // (truly_telephony's TimedRules.kt; the user asked, 2026-12-18), one
+        // set, read from the shared store's copy here, a rule past its end
+        // ignored.
+        val timed = if (verdict.spam) {
+            null
+        } else {
+            try {
+                TimedRules.callRule(this, number, now)
+            } catch (e: Exception) {
+                null
+            }
+        }
         val away: Boolean
         val response = when {
             verdict.spam -> {
                 away = verdict.action == SpamFilter.Action.VOICEMAIL || verdict.action == SpamFilter.Action.BLOCK
                 respond(verdict.action)
+            }
+            timed != null -> {
+                away = true
+                respond(SpamFilter.Action.VOICEMAIL)
             }
             sendAway(number) -> {
                 away = true
@@ -104,6 +123,8 @@ class StraightToVoicemail : CallScreeningService() {
             }
         }
         respondToCall(details, response)
+        // The rule's own reply, once each time it is turned on.
+        if (timed != null) TimedRules.onCallTurnedAway(this, timed, number)
         // Who it is (CallerId: Contacts, the carrier's caller name), said
         // while it rings unless turned away, and kept with the call.
         val identity = try {
@@ -148,16 +169,16 @@ class StraightToVoicemail : CallScreeningService() {
     }
 
     /**
-     * Whether "Go straight to voicemail" turns away a call from [number]
-     * (null or no digits: unknown, private, withheld). Each rule by itself,
-     * any together (the user asked, 2026-10-23).
+     * Whether "Go straight to voicemail"'s own filters turn away a call
+     * from [number] (null or no digits: unknown, private, withheld): private
+     * numbers and numbers not in Contacts, each by itself (the user asked,
+     * 2026-10-23). Every call and the people chosen are the shared timed
+     * rules since 2026-12-18 ([TimedRules], above), with an end and a reply.
      */
     private fun sendAway(number: String?): Boolean {
         val rules = AutoReply.straightRules(this)
-        if (rules.all) return true
         val digits = number?.let { AutoReply.digits(it) }.orEmpty()
         if (digits.isEmpty()) return rules.withheld
-        if (rules.people && digits in AutoReply.straightNumbers(this)) return true
         if (rules.notInContacts && !AutoReply.inContacts(this, number!!)) return true
         return false
     }

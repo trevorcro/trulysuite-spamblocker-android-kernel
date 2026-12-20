@@ -815,6 +815,24 @@ object SmsStore {
     }
 
     /**
+     * The channel of texts silenced for a while (TimedRules.kt, the user
+     * asked, 2026-12-18): in the shade, but no sound, no vibration and no
+     * pop-up.
+     */
+    private fun quietChannel(manager: NotificationManager): String {
+        val id = CHANNEL + "_quiet"
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && manager.getNotificationChannel(id) == null) {
+            manager.createNotificationChannel(
+                NotificationChannel(id, "Text messages (silenced for now)", NotificationManager.IMPORTANCE_LOW).apply {
+                    setSound(null, null)
+                    enableVibration(false)
+                },
+            )
+        }
+        return id
+    }
+
+    /**
      * A text or MMS from [sender] arrived in the conversation with [people]
      * (more than one: a group): a notification that opens it, with Reply.
      * It sounds as [sender]'s SMS sound says, when one was chosen on their
@@ -852,11 +870,20 @@ object SmsStore {
             PendingIntent.FLAG_UPDATE_CURRENT or
                 (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) PendingIntent.FLAG_MUTABLE else 0),
         )
-        val channel = channelFor(manager, QuietRules.soundFor(context, sender, "sms"))
+        // Silenced for a while, theirs or everyone's (TimedRules.kt,
+        // 2026-12-18): kept in the shade, with no sound and no pop-up. A
+        // rule past its end is ignored here even if no app ran since.
+        val quiet = TimedRules.textRule(context, sender) != null
+        val channel = if (quiet) {
+            quietChannel(manager)
+        } else {
+            channelFor(manager, QuietRules.soundFor(context, sender, "sms"))
+        }
         val notification = NotificationCompat.Builder(context, channel)
             .setSmallIcon(android.R.drawable.sym_action_chat)
             .setCategory(NotificationCompat.CATEGORY_MESSAGE)
-            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setPriority(if (quiet) NotificationCompat.PRIORITY_LOW else NotificationCompat.PRIORITY_HIGH)
+            .setSilent(quiet)
             .setContentTitle(who)
             .setContentText(body)
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))
@@ -903,6 +930,9 @@ class SmsDeliverReceiver : BroadcastReceiver() {
             ContactBans.onIncoming(context, address, body)
             // The answer to an "On the phone" text: a call-back reminder (CallbackOffers.kt).
             CallbackOffers.onIncoming(context, address, body)
+            // Silenced for a while (theirs or everyone's): one reply per
+            // sender each time it is turned on (TimedRules.kt, 2026-12-18).
+            TimedRules.onText(context, address, body)
             // No Messages (Global), or their Throttle or unread limit: kept
             // on the phone until it may come in (QuietRules.kt).
             val reason = HeldSms.reasonToHold(context, address)

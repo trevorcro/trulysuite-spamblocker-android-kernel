@@ -1,0 +1,35 @@
+name: truly_person_rules
+description: "Each person's rules for calls and texts, one library for Truly Suite Phone, Truly Suite SMS, the Hub and Spam Shield (the user asked, 2026-12-18; truly_phone and truly_hub each had a copy): PersonRulesStore (throttle, unseen limit, auto delay, call limits, sounds, bans) and the timed rules (straight to voicemail, silenced texts, for a person or everyone, for how long, with a reply), shared by every Truly app through truly_shared_store. No permission of its own."
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+  flutter: ">=3.22.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  # Friends, the address book and phone numbers (TrustedContacts,
+  # ContactsCache, PhoneNormalizer).
+  truly_device:
+    path: ../truly_device
+  # The phone's side, told every person's limits, sounds and bans
+  # (Telephony.setRules); the timed rules are read there too (TimedRules.kt).
+  truly_telephony:
+    path: ../truly_telephony
+  # The timed rules, one set for every Truly app on the phone.
+  truly_shared_store:
+    path: ../truly_shared_store
+  # Whether our texting app can send a rule's reply (TrulySms.oursIsDefault).
+  truly_sms_request:
+    path: ../truly_sms_request
+  # askHowLong, the status pills, dialogs and the tokens.
+  truly_ui:
+    path: ../truly_ui
+  shared_preferences: ^2.5.5
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0

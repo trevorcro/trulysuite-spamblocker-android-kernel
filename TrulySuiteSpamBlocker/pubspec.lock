@@ -1293,6 +1293,13 @@ packages:
       relative: true
     source: path
     version: "0.1.0"
+  truly_folder_access:
+    dependency: transitive
+    description:
+      path: "../packages/truly_folder_access"
+      relative: true
+    source: path
+    version: "0.1.0"
   truly_friends:
     dependency: transitive
     description:
@@ -1311,6 +1318,13 @@ packages:
     dependency: "direct main"
     description:
       path: "../packages/truly_hub"
+      relative: true
+    source: path
+    version: "0.1.0"
+  truly_kept_files:
+    dependency: transitive
+    description:
+      path: "../packages/truly_kept_files"
       relative: true
     source: path
     version: "0.1.0"
@@ -1353,6 +1367,13 @@ packages:
     dependency: "direct main"
     description:
       path: "../packages/truly_permissions"
+      relative: true
+    source: path
+    version: "0.1.0"
+  truly_person_rules:
+    dependency: "direct main"
+    description:
+      path: "../packages/truly_person_rules"
       relative: true
     source: path
     version: "0.1.0"
