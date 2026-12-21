@@ -6,5 +6,17 @@
 	<array>
 		<string>group.com.trulysuite.spamblocker</string>
 	</array>
+	<!-- Sign in with Apple (the user asked, 2026-12-21; truly_account's
+	     AppleToken.entitled is set true in main.dart to match). -->
+	<key>com.apple.developer.applesignin</key>
+	<array>
+		<string>Default</string>
+	</array>
+	<!-- truly_account's SharedSignIn: one sign-in for every Truly app on
+	     the iPhone (the user asked, 2026-12-21). Same group in every app. -->
+	<key>keychain-access-groups</key>
+	<array>
+		<string>$(AppIdentifierPrefix)org.unifiedhub.shared</string>
+	</array>
 </dict>
 </plist>
