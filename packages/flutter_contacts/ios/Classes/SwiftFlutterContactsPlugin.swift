@@ -466,6 +466,20 @@ public class SwiftFlutterContactsPlugin: NSObject, FlutterPlugin, FlutterStreamH
                     result(granted)
                 })
             }
+        // TRULY PATCH (2026-12-21): what access iOS gave, without asking.
+        // iOS 18's "limited" (rawValue 4, compared by number so older SDKs
+        // build) answers requestAccess true with only the contacts the
+        // person picked, often none, so the app must tell it apart.
+        case "permissionStatus":
+            let status = CNContactStore.authorizationStatus(for: .contacts)
+            switch status.rawValue {
+            case 0: result("notDetermined")
+            case 1: result("restricted")
+            case 2: result("denied")
+            case 3: result("authorized")
+            case 4: result("limited")
+            default: result("unknown")
+            }
         case "select":
             DispatchQueue.global(qos: .userInteractive).async {
                 let args = call.arguments as! [Any?]
