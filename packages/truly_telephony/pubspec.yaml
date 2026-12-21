@@ -16,6 +16,11 @@ dependencies:
   # or the phone's texting app written in (no SMS permission there).
   truly_sms_request:
     path: ../truly_sms_request
+  # Each person's rules, one set for every Truly app on the phone: the
+  # phone's side reads them from the shared store (PersonRulesShared.kt,
+  # 2026-12-21), and Dart tells it of a change (personRulesChanged).
+  truly_shared_store:
+    path: ../truly_shared_store
   shared_preferences: ^2.5.5
   url_launcher: ^6.3.2
   # Badges, Looking and SeenNotifications (Kotlin): the one badge rule and

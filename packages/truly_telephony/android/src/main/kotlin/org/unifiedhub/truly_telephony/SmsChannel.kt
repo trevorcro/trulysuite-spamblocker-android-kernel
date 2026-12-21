@@ -197,8 +197,6 @@ class SmsChannel(private val activity: Activity, private val phone: PhoneChannel
                     noMessagesUntil = call.argument<Number>("noMessagesUntil")?.toLong(),
                     noCalls = call.argument<Boolean>("noCalls"),
                     noCallsUntil = call.argument<Number>("noCallsUntil")?.toLong(),
-                    limits = call.argument<Map<String, Map<String, Any?>>>("limits"),
-                    sounds = call.argument<Map<String, Map<String, Any?>>>("sounds"),
                 )
                 // No Messages may just have ended: what it held comes in.
                 HeldSms.release(activity)
@@ -218,18 +216,15 @@ class SmsChannel(private val activity: Activity, private val phone: PhoneChannel
                 HeldSms.release(activity)
                 QuietRules.noSms(activity)
             }
-            // Bans on one contact (ContactBans.kt, 2026-10-16).
-            "setBans" -> background(result) {
-                @Suppress("UNCHECKED_CAST")
-                ContactBans.set(
-                    activity,
-                    call.argument<Map<String, Map<String, Any?>>>("bans") ?: emptyMap(),
-                    call.argument<String>("me"),
-                )
+            // Each person's rules changed in the shared store, or the app
+            // started (PersonRulesShared.kt, 2026-12-21; before, Dart told
+            // every ban, limit and sound here): the bans' ends get their
+            // alarms, and texts a lifted ban or limit held come in.
+            "personRulesChanged" -> background(result) {
+                ContactBans.changed(activity)
                 HeldSms.release(activity)
                 true
             }
-            "bans" -> background(result) { ContactBans.state(activity) }
             "heldCount" -> background(result) { HeldSms.count(activity) }
             "releaseHeld" -> background(result) { HeldSms.release(activity, all = call.argument<Boolean>("all") == true) }
             "schedule" -> background(result) {

@@ -70,6 +70,10 @@ android {
         // TrulySmsRequest: a reply asked of our default SMS app (TimedRules.kt
         // ReplyTexts, 2026-12-18), as truly_hide_block does.
         implementation(project(":truly_sms_request"))
+        // TrulySharedStore: each person's rules, one set for every Truly app
+        // on the phone, read and (a ban lifted by its unblock word) written
+        // here (PersonRulesShared.kt, 2026-12-21).
+        implementation(project(":truly_shared_store"))
         // ContextCompat, ActivityCompat, NotificationCompat, FileProvider (MMS files).
         implementation("androidx.core:core:1.13.1")
         implementation("androidx.annotation:annotation:1.9.1")

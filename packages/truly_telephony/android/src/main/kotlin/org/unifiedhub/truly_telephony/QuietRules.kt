@@ -38,9 +38,9 @@ object QuietRules {
 
     /**
      * Saves what Dart says. Ends are milliseconds since 1970; 0 is "until
-     * turned off". Limits: {number: {maxPerMinute, unreadLimit}}. Sounds:
-     * {number: {sms?, call?}}, each a sound's uri or "none" (left out: the
-     * phone's default), from the person's contact card (2026-10-15).
+     * turned off". Each person's limits and sounds are not told here since
+     * 2026-12-21: they are read from the rules every Truly app shares
+     * ([PersonRulesShared]).
      */
     fun set(
         context: Context,
@@ -49,8 +49,6 @@ object QuietRules {
         noMessagesUntil: Long?,
         noCalls: Boolean?,
         noCallsUntil: Long?,
-        limits: Map<String, Map<String, Any?>>?,
-        sounds: Map<String, Map<String, Any?>>? = null,
     ) {
         val edit = prefs(context).edit()
         doNotDisturb?.let { edit.putBoolean("dnd", it) }
@@ -58,53 +56,22 @@ object QuietRules {
         noMessagesUntil?.let { edit.putLong("noMessagesUntil", it) }
         noCalls?.let { edit.putBoolean("noCalls", it) }
         noCallsUntil?.let { edit.putLong("noCallsUntil", it) }
-        if (limits != null) {
-            val json = JSONObject()
-            for ((number, l) in limits) {
-                // "*": the defaults for everyone (the Limits page, 2026-10-06).
-                val k = if (number == DEFAULT) DEFAULT else key(number)
-                if (k.isEmpty()) continue
-                json.put(
-                    k,
-                    JSONObject().apply {
-                        (l["maxPerMinute"] as? Number)?.let { put("maxPerMinute", it.toInt()) }
-                        (l["unreadLimit"] as? Number)?.let { put("unreadLimit", it.toInt()) }
-                        if (l["notifyThrottled"] == true) put("notifyThrottled", true)
-                    },
-                )
-            }
-            edit.putString("limits", json.toString())
-        }
-        if (sounds != null) {
-            val json = JSONObject()
-            for ((number, s) in sounds) {
-                val k = key(number)
-                if (k.isEmpty()) continue
-                json.put(
-                    k,
-                    JSONObject().apply {
-                        (s["sms"] as? String)?.takeIf { it.isNotEmpty() }?.let { put("sms", it) }
-                        (s["call"] as? String)?.takeIf { it.isNotEmpty() }?.let { put("call", it) }
-                    },
-                )
-            }
-            edit.putString("sounds", json.toString())
-        }
+        // What this app alone kept of each person before 2026-12-21.
+        edit.remove("limits").remove("sounds")
         edit.apply()
     }
 
     /**
      * The sound chosen for [address]'s texts ("sms") or phone calls
      * ("call"): a sound's uri, or "none" for Silenced; null for the phone's
-     * default.
+     * default. From their shared rules (smsSound, phoneRingtone).
      */
     fun soundFor(context: Context, address: String?, kind: String): String? {
         if (address.isNullOrBlank()) return null
-        val raw = prefs(context).getString("sounds", null) ?: return null
         return try {
-            JSONObject(raw).optJSONObject(key(address))
-                ?.optString(kind, "")
-                ?.takeIf { it.isNotEmpty() }
+            val rules = PersonRulesShared.forAddress(context, address) ?: return null
+            val stored = rules.optString(if (kind == "call") "phoneRingtone" else "smsSound", "")
+            PersonRulesShared.forRinger(stored)
         } catch (e: Exception) {
             null
         }
@@ -217,11 +184,9 @@ object QuietRules {
      * null for none. Their own, else the default for everyone, each on its own.
      */
     fun limitsFor(context: Context, address: String): Pair<Int?, Int?> {
-        val raw = prefs(context).getString("limits", null) ?: return Pair(null, null)
         return try {
-            val all = JSONObject(raw)
-            val own = all.optJSONObject(key(address))
-            val everyone = all.optJSONObject(DEFAULT)
+            val own = PersonRulesShared.forAddress(context, address)
+            val everyone = PersonRulesShared.everyone(context)
             fun pick(name: String): Int? = when {
                 own != null && own.has(name) -> own.getInt(name)
                 everyone != null && everyone.has(name) -> everyone.getInt(name)
@@ -247,11 +212,9 @@ object QuietRules {
     private const val NOTICE_EVERY_MS = 10 * 60 * 1000L
 
     private fun noticeFlag(context: Context, address: String): Boolean {
-        val raw = prefs(context).getString("limits", null) ?: return false
         return try {
-            val all = JSONObject(raw)
-            all.optJSONObject(key(address))?.optBoolean("notifyThrottled", false) == true ||
-                all.optJSONObject(DEFAULT)?.optBoolean("notifyThrottled", false) == true
+            PersonRulesShared.forAddress(context, address)?.optBoolean("notifyThrottled", false) == true ||
+                PersonRulesShared.everyone(context)?.optBoolean("notifyThrottled", false) == true
         } catch (e: Exception) {
             false
         }

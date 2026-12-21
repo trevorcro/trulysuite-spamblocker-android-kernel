@@ -40,20 +40,28 @@ object ContactBans {
     private fun prefs(context: Context) =
         context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
-    private fun bans(context: Context): JSONObject = try {
-        JSONObject(prefs(context).getString("bans", "{}") ?: "{}")
-    } catch (e: Exception) {
-        JSONObject()
+    /**
+     * Every number's bans, by number key: the "blocks" of their rules,
+     * which every Truly app on the phone shares since 2026-12-21
+     * ([PersonRulesShared]; before, a copy Dart told this app alone). So a
+     * ban set in Truly Suite Phone, Truly Suite SMS or Truly One is the one
+     * honoured here, with the app closed.
+     */
+    private fun bans(context: Context): Map<String, JSONObject> {
+        val out = LinkedHashMap<String, JSONObject>()
+        for ((k, rules) in PersonRulesShared.all(context)) {
+            if (k.length < 7) continue
+            rules.optJSONObject("blocks")?.let { out[k] = it }
+        }
+        return out
     }
 
     private fun me(context: Context) = prefs(context).getString("me", "") ?: ""
 
     private fun active(on: Boolean, until: Long, now: Long) = on && (until <= 0 || now < until)
 
-    private fun ban(context: Context, address: String): JSONObject? {
-        val k = QuietRules.key(address)
-        return if (k.length < 7) null else bans(context).optJSONObject(k)
-    }
+    private fun ban(context: Context, address: String): JSONObject? =
+        PersonRulesShared.forAddress(context, address)?.optJSONObject("blocks")
 
     fun callBanned(context: Context, address: String?, now: Long = System.currentTimeMillis()): Boolean {
         val b = address?.let { ban(context, it) } ?: return false
@@ -66,38 +74,15 @@ object ContactBans {
     }
 
     /**
-     * Saves what Dart says: for each number key, {name, callsOn, callsUntil,
-     * callsReply, callsText, smsOn, smsUntil, smsReply, smsDelayMin, smsText,
-     * notifyWord, unblockWord}. What was waiting to be told of an end goes
-     * out for any ban now over.
+     * The shared rules changed (Dart says so after a change made in this
+     * app, and at its start): an alarm at each ban's end, and what was
+     * waiting to be told of an end goes out for any ban now over. This
+     * app's own copy of the bans, kept before 2026-12-21, is dropped.
      */
-    fun set(context: Context, all: Map<String, Map<String, Any?>>, ownName: String?) {
-        val json = JSONObject()
-        for ((number, m) in all) {
-            val k = QuietRules.key(number)
-            if (k.length < 7) continue
-            val o = JSONObject()
-            for ((name, value) in m) if (value != null) o.put(name, value)
-            json.put(k, o)
-        }
-        prefs(context).edit().putString("bans", json.toString()).putString("me", ownName ?: "").apply()
+    fun changed(context: Context) {
+        if (prefs(context).contains("bans")) prefs(context).edit().remove("bans").apply()
         scheduleEnds(context)
         checkEnded(context)
-    }
-
-    /** {number key: {callsOn, smsOn}} as they stand now, for Dart to show. */
-    fun state(context: Context): Map<String, Any?> {
-        val now = System.currentTimeMillis()
-        val out = mutableMapOf<String, Any?>()
-        val b = bans(context)
-        for (k in b.keys()) {
-            val o = b.getJSONObject(k)
-            out[k] = mapOf(
-                "callsOn" to active(o.optBoolean("callsOn"), o.optLong("callsUntil"), now),
-                "smsOn" to active(o.optBoolean("smsOn"), o.optLong("smsUntil"), now),
-            )
-        }
-        return out
     }
 
     private fun fill(context: Context, text: String, at: Long, until: Long): String {
@@ -161,6 +146,10 @@ object ContactBans {
                 if (!list.has(k)) {
                     list.put(k, address)
                     prefs(context).edit().putString("notify", list.toString()).apply()
+                    // The ban may have been set in another Truly app, which
+                    // could not set this one's alarm: set here, so they are
+                    // told at its end.
+                    scheduleEnds(context)
                     SmsStore.send(context, address, NOTIFY_ACK)
                 }
                 return
@@ -183,13 +172,18 @@ object ContactBans {
         prefs(context).edit().putString("pendingReply", pending.toString()).apply()
     }
 
-    /** Lifts [k]'s bans now; anyone who asked is told. */
+    /**
+     * Lifts [k]'s bans now, in every Truly app on the phone (the shared
+     * rules are changed, [PersonRulesShared.update]); anyone who asked is
+     * told.
+     */
     fun lift(context: Context, k: String) {
-        val all = bans(context)
-        val o = all.optJSONObject(k) ?: return
-        o.put("callsOn", false)
-        o.put("smsOn", false)
-        prefs(context).edit().putString("bans", all.toString()).apply()
+        PersonRulesShared.update(context, k) { rules ->
+            rules.optJSONObject("blocks")?.let {
+                it.remove("callsOn")
+                it.remove("smsOn")
+            }
+        }
         try {
             HeldSms.release(context)
         } catch (e: Exception) {
@@ -209,7 +203,7 @@ object ContactBans {
         val now = System.currentTimeMillis()
         val done = mutableListOf<String>()
         for (k in notify.keys()) {
-            val o = all.optJSONObject(k)
+            val o = all[k]
             val still = o != null &&
                 (active(o.optBoolean("callsOn"), o.optLong("callsUntil"), now) ||
                     active(o.optBoolean("smsOn"), o.optLong("smsUntil"), now))
@@ -229,8 +223,7 @@ object ContactBans {
     private fun scheduleEnds(context: Context) {
         val alarms = context.getSystemService(AlarmManager::class.java) ?: return
         val all = bans(context)
-        for (k in all.keys()) {
-            val o = all.getJSONObject(k)
+        for ((k, o) in all) {
             for (name in listOf("callsUntil", "smsUntil")) {
                 val until = o.optLong(name)
                 if (until > System.currentTimeMillis()) {
