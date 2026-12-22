@@ -346,9 +346,12 @@ object SmsStore {
         if (addresses.size == 1) Telephony.Threads.getOrCreateThreadId(context, addresses[0])
         else Telephony.Threads.getOrCreateThreadId(context, addresses.toSet())
 
-    /** Every SIM's SmsManager for [subscription], or the default one. */
+    /**
+     * Every SIM's SmsManager for [subscription], or the default one. Public
+     * since 2026-12-21: truly_cloud_text's CloudTextSms sends with it.
+     */
     @Suppress("DEPRECATION")
-    private fun smsManager(context: Context, subscription: Int?): SmsManager {
+    fun smsManager(context: Context, subscription: Int?): SmsManager {
         val id = subscription ?: SubscriptionManager.getDefaultSmsSubscriptionId()
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             val manager = context.getSystemService(SmsManager::class.java)
