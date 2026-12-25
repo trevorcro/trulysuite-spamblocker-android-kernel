@@ -21,6 +21,9 @@ dependencies:
   truly_e2e:
     path: ../truly_e2e
   shared_preferences: ^2.5.5
+  # This app's own version and build number, and where it was installed
+  # from, told to the server at each start (AppUpdate, 2026-12-25).
+  package_info_plus: ^10.2.2
   # Continue with Google, and linking Google to an account (the user
   # asked, 2026-12-08): the ID token the server checks (/api/device/social).
   google_sign_in: ^7.2.0
