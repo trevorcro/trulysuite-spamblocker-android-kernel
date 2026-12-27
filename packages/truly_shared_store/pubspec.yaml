@@ -1,5 +1,5 @@
 name: truly_shared_store
-description: "Small records shared by every Truly app on the phone (the user asked, 2026-11-19): named spaces of keyed JSON values, newest change wins, each app keeping its own copy and handing changes to its installed siblings through a content provider guarded by our signature permission. No dangerous permission. Elsewhere (web, Windows) the same store on this app alone."
+description: "Small records shared by every Truly app on the phone (the user asked, 2026-11-19): named spaces of keyed JSON values, newest change wins, each app keeping its own copy and handing changes to its installed siblings: on Android through a content provider that answers only apps signed with our key (no permission), on iPhone, Mac, Windows and Linux through one encrypted place, on the web through the browser's storage."
 publish_to: 'none'
 version: 0.1.0
 
@@ -10,8 +10,12 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  # The store where no sibling can be reached (web, Windows, tests).
+  # Each app's own copy off Android; on the web, every app's.
   shared_preferences: ^2.5.5
+  # The keychain group our iPhone and Mac apps share (SharedPlace).
+  flutter_secure_storage: ^10.3.4
+  # Windows' own encryption and Linux's keyring (SharedPlace).
+  ffi: ^2.1.0
 
 dev_dependencies:
   flutter_lints: ^4.0.0

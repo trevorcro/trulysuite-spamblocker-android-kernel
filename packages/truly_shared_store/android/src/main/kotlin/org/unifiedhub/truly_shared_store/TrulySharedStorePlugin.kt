@@ -3,11 +3,14 @@ package org.unifiedhub.truly_shared_store
 import android.content.ContentProvider
 import android.content.ContentValues
 import android.content.Context
+import android.content.pm.PackageManager
 import android.database.Cursor
 import android.database.MatrixCursor
 import android.net.Uri
+import android.os.Binder
 import android.os.Handler
 import android.os.Looper
+import android.os.Process
 import io.flutter.embedding.engine.plugins.FlutterPlugin
 import io.flutter.plugin.common.MethodChannel
 import org.json.JSONObject
@@ -21,11 +24,13 @@ import java.util.concurrent.Executors
  * the removal travels too), each with when it was changed.
  *
  * Each app keeps its own copy (its private preferences) and, through
- * [TrulySharedStoreProvider] (signature permission
- * com.trulysuite.permission.SHARED_STORE: only apps signed with our release
- * key), hands a change to every installed sibling at once ([write]) and
- * takes theirs whenever it reads ([read]). The newest change wins, so the
- * last one made anywhere is the one every app shows.
+ * [TrulySharedStoreProvider], hands a change to every installed sibling at
+ * once ([write]) and takes theirs whenever it reads ([pull]). The newest
+ * change wins, so the last one made anywhere is the one every app shows.
+ *
+ * No permission (the user, 2026-10-29: "NO SHARED PERMISSIONS"): the
+ * provider itself refuses any app not signed with our key ([isOurs]), and
+ * nothing is handed to or taken from one either.
  */
 object TrulySharedStore {
     private const val PREFS = "truly_shared_store"
@@ -38,9 +43,27 @@ object TrulySharedStore {
         "com.trulysuite.homescreen", "com.trulysuite.locate", "com.trulysuite.mediaeditor",
         "com.trulysuite.mediaplayer", "com.trulysuite.narcolepsy", "com.trulysuite.pocket",
         "com.trulysuite.remotecontrol", "com.trulysuite.screencapture", "com.trulysuite.soundrecorder",
+        "com.trulysuite.email", "com.trulysuite.notes", "com.trulysuite.cloudtext",
+        "com.trulysuite.cloudfiles",
     )
 
     val COLUMNS = arrayOf("key", "value", "at")
+
+    /** Whether the app calling this provider is signed with this app's key. */
+    fun callerIsOurs(context: Context): Boolean =
+        context.packageManager.checkSignatures(Process.myUid(), Binder.getCallingUid()) ==
+            PackageManager.SIGNATURE_MATCH
+
+    /**
+     * Whether [sibling]'s store is there and really ours: whichever app
+     * answers at its address is signed with this app's key.
+     */
+    private fun isOurs(context: Context, sibling: String): Boolean {
+        val packages = context.packageManager
+        val answers = packages.resolveContentProvider("$sibling.sharedstore", 0) ?: return false
+        return packages.checkSignatures(context.packageName, answers.packageName) ==
+            PackageManager.SIGNATURE_MATCH
+    }
 
     private val work = Executors.newSingleThreadExecutor()
 
@@ -81,7 +104,7 @@ object TrulySharedStore {
         val app = context.applicationContext
         work.execute {
             for (sibling in SIBLINGS) {
-                if (sibling == app.packageName) continue
+                if (sibling == app.packageName || !isOurs(app, sibling)) continue
                 try {
                     app.contentResolver.insert(uri(sibling, space), ContentValues().apply {
                         put("key", key)
@@ -89,7 +112,7 @@ object TrulySharedStore {
                         put("at", at)
                     })
                 } catch (e: Exception) {
-                    // Not installed, without the store, or not signed with our key.
+                    // An older version, which still asks for the permission of before.
                 }
             }
         }
@@ -98,7 +121,7 @@ object TrulySharedStore {
     /** Every installed sibling's records of [space] taken in (newest change wins). */
     fun pull(context: Context, space: String) {
         for (sibling in SIBLINGS) {
-            if (sibling == context.packageName) continue
+            if (sibling == context.packageName || !isOurs(context, sibling)) continue
             try {
                 context.contentResolver.query(uri(sibling, space), null, null, null, null)?.use { c ->
                     val k = c.getColumnIndex("key")
@@ -113,7 +136,7 @@ object TrulySharedStore {
                     }
                 }
             } catch (e: Exception) {
-                // Not installed, or not ours.
+                // An older version, which still asks for the permission of before.
             }
         }
     }
@@ -128,7 +151,10 @@ object TrulySharedStore {
     }
 }
 
-/** This app's records for its siblings: query a space, insert a change ([TrulySharedStore]). */
+/**
+ * This app's records for its siblings: query a space, insert a change
+ * ([TrulySharedStore]). Any app may call it; only ours are answered.
+ */
 class TrulySharedStoreProvider : ContentProvider() {
     override fun onCreate(): Boolean = true
 
@@ -140,6 +166,7 @@ class TrulySharedStoreProvider : ContentProvider() {
         sortOrder: String?,
     ): Cursor? {
         val context = context ?: return null
+        if (!TrulySharedStore.callerIsOurs(context)) return null
         val space = uri.lastPathSegment ?: return null
         return MatrixCursor(TrulySharedStore.COLUMNS).apply {
             for (r in TrulySharedStore.list(context, space)) addRow(arrayOf(r["key"], r["value"], r["at"]))
@@ -148,6 +175,7 @@ class TrulySharedStoreProvider : ContentProvider() {
 
     override fun insert(uri: Uri, values: ContentValues?): Uri? {
         val context = context ?: return null
+        if (!TrulySharedStore.callerIsOurs(context)) return null
         val space = uri.lastPathSegment ?: return null
         if (values == null) return null
         // Taken in, never handed on: changes do not loop between apps.

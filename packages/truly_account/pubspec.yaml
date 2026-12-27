@@ -14,6 +14,10 @@ dependencies:
     path: ../truly_api_client
   truly_ui:
     path: ../truly_ui
+  # The note our apps leave each other: which Truly user is signed in to
+  # which of them on this device (SharedUser, 2026-12-26).
+  truly_shared_store:
+    path: ../truly_shared_store
   flutter_secure_storage: ^10.3.4
   http: ^1.6.0
   # This device's key pair for end-to-end encryption (2026-11-03,
@@ -35,6 +39,16 @@ dependencies:
   # the server checks against Apple's keys, audience the bundle ID; on the
   # web (2026-12-18) Apple's JS pop-up, audience the Services ID.
   sign_in_with_apple: ^8.2.0
+  # Truly Secure Pass Key (2026-12-26, PassKeys): the device's own face,
+  # fingerprint or PIN prompt; our own server checks it (serverws
+  # PassKeyEndpoints). Each platform's part by itself, NEVER the `passkeys`
+  # package over them: its web part crashes every web app whose page does
+  # not load Corbado's own script. The web asks the browser itself
+  # (pass_key_prompt_web.dart); Linux has none.
+  passkeys_platform_interface: ^2.11.0
+  passkeys_android: ^2.15.0
+  passkeys_darwin: ^0.4.8
+  passkeys_windows: ^0.1.6
 
 dev_dependencies:
   flutter_lints: ^4.0.0

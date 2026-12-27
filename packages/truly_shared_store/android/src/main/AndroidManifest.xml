@@ -3,16 +3,10 @@
      colours shared by every Truly app on the phone): each app's copy of
      the shared records, for its siblings (TrulySharedStore.kt).
 
-     GOOGLE PLAY: no restricted or dangerous permission. The only one is
-     our own signature permission, so only apps signed with the Truly
-     release key can read or change another's records. -->
+     GOOGLE PLAY: no permission at all, not even one of our own (the user:
+     "NO SHARED PERMISSIONS"). The provider checks who is calling and
+     answers only apps signed with the Truly release key. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-
-    <permission
-        android:name="com.trulysuite.permission.SHARED_STORE"
-        android:label="Settings shared by Truly Suite apps"
-        android:protectionLevel="signature" />
-    <uses-permission android:name="com.trulysuite.permission.SHARED_STORE" />
 
     <!-- Our other apps, which Android 11 and later hide without this:
          TrulySharedStore.SIBLINGS. -->
@@ -35,14 +29,16 @@
         <package android:name="com.trulysuite.remotecontrol" />
         <package android:name="com.trulysuite.screencapture" />
         <package android:name="com.trulysuite.soundrecorder" />
+        <package android:name="com.trulysuite.email" />
+        <package android:name="com.trulysuite.notes" />
+        <package android:name="com.trulysuite.cloudtext" />
+        <package android:name="com.trulysuite.cloudfiles" />
     </queries>
 
     <application>
         <provider
             android:name="org.unifiedhub.truly_shared_store.TrulySharedStoreProvider"
             android:authorities="${applicationId}.sharedstore"
-            android:exported="true"
-            android:readPermission="com.trulysuite.permission.SHARED_STORE"
-            android:writePermission="com.trulysuite.permission.SHARED_STORE" />
+            android:exported="true" />
     </application>
 </manifest>
