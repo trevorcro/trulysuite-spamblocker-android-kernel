@@ -12,6 +12,14 @@
 	<array>
 		<string>Default</string>
 	</array>
+	<!-- truly_account's Truly Secure Pass Keys, which belong to
+	     trulysuite.com (2026-12-28; PassKeys.entitled is set true to match,
+	     tools\apple\asc_capabilities.py turns the capability on, and the id
+	     is in serverws's AppLinks.PassKeyApps). -->
+	<key>com.apple.developer.associated-domains</key>
+	<array>
+		<string>webcredentials:trulysuite.com</string>
+	</array>
 	<!-- truly_account's SharedSignIn: one sign-in for every Truly app on
 	     the iPhone (the user asked, 2026-12-21). Same group in every app. -->
 	<key>keychain-access-groups</key>
