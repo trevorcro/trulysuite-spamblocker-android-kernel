@@ -369,7 +369,7 @@ packages:
     source: hosted
     version: "3.0.0"
   package_info_plus:
-    dependency: "direct main"
+    dependency: transitive
     description:
       name: package_info_plus
       sha256: "73ef2cd5c11a7548f9b7f6fc2a4f6113de2e64aa2a70de63feede95548822908"
@@ -628,6 +628,13 @@ packages:
       relative: true
     source: path
     version: "0.1.0"
+  truly_app_update:
+    dependency: "direct main"
+    description:
+      path: "../truly_app_update"
+      relative: true
+    source: path
+    version: "0.1.0"
   truly_e2e:
     dependency: "direct main"
     description:
@@ -646,6 +653,13 @@ packages:
     dependency: "direct main"
     description:
       path: "../truly_ui"
+      relative: true
+    source: path
+    version: "0.1.0"
+  truly_web_auth:
+    dependency: "direct main"
+    description:
+      path: "../truly_web_auth"
       relative: true
     source: path
     version: "0.1.0"

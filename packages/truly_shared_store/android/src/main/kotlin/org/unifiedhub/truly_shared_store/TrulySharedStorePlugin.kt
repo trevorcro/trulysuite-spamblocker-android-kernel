@@ -39,7 +39,7 @@ object TrulySharedStore {
     val SIBLINGS = listOf(
         "com.trulysuite.sms", "com.trulysuite.spamblocker", "com.trulysuite.phone",
         "com.trulysuite.hub", "com.trulysuite.contacts", "com.trulysuite.friends",
-        "com.trulysuite.camera", "com.trulysuite.photos", "com.trulysuite.files",
+        "com.trulysuite.camera", "com.trulysuite.cameralegacy", "com.trulysuite.photos", "com.trulysuite.files",
         "com.trulysuite.homescreen", "com.trulysuite.locate", "com.trulysuite.mediaeditor",
         "com.trulysuite.mediaplayer", "com.trulysuite.narcolepsy", "com.trulysuite.pocket",
         "com.trulysuite.remotecontrol", "com.trulysuite.screencapture", "com.trulysuite.soundrecorder",

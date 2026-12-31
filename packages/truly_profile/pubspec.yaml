@@ -12,6 +12,8 @@ dependencies:
     sdk: flutter
   truly_account:
     path: ../truly_account
+  truly_sign_in:
+    path: ../truly_sign_in
   truly_ui:
     path: ../truly_ui
   # Their shared battery on the picture and in the profile (2026-11-08).

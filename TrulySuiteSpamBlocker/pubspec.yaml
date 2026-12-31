@@ -20,6 +20,8 @@ dependencies:
     path: ../packages/truly_api_client
   truly_account:
     path: ../packages/truly_account
+  truly_sign_in:
+    path: ../packages/truly_sign_in
   truly_profile:
     path: ../packages/truly_profile
   truly_notifications:

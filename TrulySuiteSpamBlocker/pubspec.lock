@@ -1279,6 +1279,13 @@ packages:
       relative: true
     source: path
     version: "0.1.0"
+  truly_app_update:
+    dependency: transitive
+    description:
+      path: "../packages/truly_app_update"
+      relative: true
+    source: path
+    version: "0.1.0"
   truly_apps:
     dependency: "direct main"
     description:
@@ -1468,6 +1475,13 @@ packages:
       relative: true
     source: path
     version: "0.1.0"
+  truly_sign_in:
+    dependency: "direct main"
+    description:
+      path: "../packages/truly_sign_in"
+      relative: true
+    source: path
+    version: "0.1.0"
   truly_sms_request:
     dependency: "direct main"
     description:
@@ -1521,6 +1535,13 @@ packages:
     dependency: "direct main"
     description:
       path: "../packages/truly_voice_mail"
+      relative: true
+    source: path
+    version: "0.1.0"
+  truly_web_auth:
+    dependency: transitive
+    description:
+      path: "../packages/truly_web_auth"
       relative: true
     source: path
     version: "0.1.0"

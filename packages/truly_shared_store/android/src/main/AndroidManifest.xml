@@ -18,6 +18,7 @@
         <package android:name="com.trulysuite.contacts" />
         <package android:name="com.trulysuite.friends" />
         <package android:name="com.trulysuite.camera" />
+        <package android:name="com.trulysuite.cameralegacy" />
         <package android:name="com.trulysuite.photos" />
         <package android:name="com.trulysuite.files" />
         <package android:name="com.trulysuite.homescreen" />

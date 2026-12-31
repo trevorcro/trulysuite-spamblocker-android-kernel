@@ -1,0 +1,19 @@
+name: truly_sign_in
+description: "Sign up or log in, the one screen for every Truly app: Google, Facebook, Apple, or an email address we send a link to. The gate for an app that needs an account, and askToSignIn / SignInHere for one that only sometimes does. On truly_account and truly_ui."
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+  flutter: ">=3.22.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  truly_account:
+    path: ../truly_account
+  truly_ui:
+    path: ../truly_ui
+
+dev_dependencies:
+  flutter_lints: ^4.0.0

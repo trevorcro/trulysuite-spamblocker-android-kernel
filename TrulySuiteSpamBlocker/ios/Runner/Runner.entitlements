@@ -25,6 +25,10 @@
 	<key>keychain-access-groups</key>
 	<array>
 		<string>$(AppIdentifierPrefix)org.unifiedhub.shared</string>
+		<!-- truly_ui's TrulyUiPlugin: this app's build number, for A Truly
+		     Suite Launcher (the user, 2026-12-31). Never first: what an
+		     app saves without naming a group goes to the first. -->
+		<string>$(AppIdentifierPrefix)com.trulysuite.builds</string>
 	</array>
 </dict>
 </plist>

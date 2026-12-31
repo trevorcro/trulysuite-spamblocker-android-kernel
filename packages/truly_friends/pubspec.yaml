@@ -13,6 +13,8 @@ dependencies:
   path_provider: ^2.1.6
   truly_account:
     path: ../truly_account
+  truly_sign_in:
+    path: ../truly_sign_in
   # Friends' shared battery, read with the friends list (2026-11-08).
   truly_battery:
     path: ../truly_battery

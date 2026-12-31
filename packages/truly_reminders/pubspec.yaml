@@ -29,9 +29,12 @@ flutter:
   # The Android side: reminders' notifications, set again after a reboot
   # (android/, TrulyRemindersPlugin.kt). No Play-restricted permission: the
   # alarms at the minute, their ringing and screen over the lock screen are
-  # truly_alarms' (the user asked, 2026-10-26). iOS has none of these yet.
+  # truly_alarms' (the user asked, 2026-10-26). The iPhone side
+  # (ios/, TrulyRemindersPlugin.swift, 2026-12-28) posts the same reminders.
   plugin:
     platforms:
       android:
         package: org.unifiedhub.truly_reminders
+        pluginClass: TrulyRemindersPlugin
+      ios:
         pluginClass: TrulyRemindersPlugin
